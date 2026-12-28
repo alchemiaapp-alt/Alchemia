@@ -120,7 +120,7 @@ textarea.ml{resize:none;overflow:hidden;line-height:1.4}
 <body>
 <header><div id="hl" style="display:flex;align-items:center"></div><span id="st" style="margin-left:auto;font-size:12px;color:var(--muted)"></span><button id="gear" aria-label="Settings">⚙</button><button id="mb" aria-label="Options" hidden>⋮</button></header>
 <div id="app"></div>
-<div id="set" hidden><div><h2 id="sh"></h2><label>Your name<input id="sn" autocapitalize="words" autocomplete="off"></label><label>Sync link (from your Google Sheet)<input id="sl" type="url" autocomplete="off"></label><label>Passcode<input id="sp" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" style="-webkit-text-security:disc"></label><div id="sx"><button class="ok" id="pa">Allow notifications</button> <button class="ok" id="pt">Send test</button><p id="pm" style="font-size:13px;color:var(--muted)"></p>Theme<div id="dots"></div></div><button class="ok" id="ss">Save</button><p style="font-size:12px;color:var(--muted)">Version 18</p></div></div>
+<div id="set" hidden><div><h2 id="sh"></h2><label>Your name<input id="sn" autocapitalize="words" autocomplete="off"></label><label>Sync link (from your Google Sheet)<input id="sl" type="url" autocomplete="off"></label><label>Passcode<input id="sp" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" style="-webkit-text-security:disc"></label><div id="sx"><button class="ok" id="pa">Allow notifications</button> <button class="ok" id="pt">Send test</button><p id="pm" style="font-size:13px;color:var(--muted)"></p>Theme<div id="dots"></div></div><button class="ok" id="ss">Save</button><p style="font-size:12px;color:var(--muted)">Version 19</p><p id="se" style="font-size:12px;color:var(--muted)"></p></div></div>
 <nav><button data-tab="batches">Batches</button><button data-tab="recipes">Recipes</button><button data-tab="reminders">Reminders</button><button data-tab="bottles">Bottles</button></nav>
 <script>
 const $=s=>document.querySelector(s), uid=()=>Math.random().toString(36).slice(2,9), today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
@@ -478,8 +478,8 @@ async function sync(){let url='';try{url=localStorage.getItem('mead-sheet')||''}
     stamp();rows.forEach(r=>{const o=meta[r.key];if(o&&o.t===r.t)delete o.dirty});merge(j.rows);
     localStorage.setItem('mead-meta',JSON.stringify(meta));localStorage.setItem('mead-log',JSON.stringify(db));
     if(!/INPUT|TEXTAREA/.test(document.activeElement.tagName))R();
-    status('Synced '+new Date().toTimeString().slice(0,5))}
-  catch(e){status(e==='passcode'?'Wrong passcode':'Not synced')}
+    status('Synced '+new Date().toTimeString().slice(0,5));$('#se').textContent=''}
+  catch(e){status(e==='passcode'?'Wrong passcode':'Not synced');$('#se').textContent='Last sync error: '+String((e&&e.message)||e).slice(0,200)}
   busy=false;if(again){again=false;sync()}}
 window.queueSync=()=>{stamp();try{localStorage.setItem('mead-meta',JSON.stringify(meta))}catch(e){}clearTimeout(qt);qt=setTimeout(sync,2000)};
 window.addEventListener('online',sync);
