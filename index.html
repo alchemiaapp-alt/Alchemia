@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Alchemia</title>
+<meta name="apple-mobile-web-app-title" content="Alchemia">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#faf7f0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#faf7f0;--ink:#2b2418;--muted:#8a7f6c;--line:#ece4d3;--accent:#c98a2b;--on:#fff;--sf:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+:root[data-theme="ember"]{--bg:#17140f;--ink:#efe8d8;--muted:#8f8672;--line:#2a251c;--accent:#e3a94a;--on:#17140f;--sf:#1e1a13}
+:root[data-theme="sage"]{--bg:#f2f5f0;--ink:#1f2d22;--muted:#74857a;--line:#dfe6dc;--accent:#8a6d2f;--on:#fff;--sf:#fbfdfa}
+:root[data-theme="slate"]{--bg:#12161c;--ink:#e6e9ee;--muted:#7f8896;--line:#232a34;--accent:#f0b04a;--on:#12161c;--sf:#181d25}
+*{box-sizing:border-box}
+body{margin:0 auto;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:560px;padding:12px 18px 110px}
+header{display:flex;justify-content:space-between;align-items:center;margin:4px 0 14px}
+h1{font-size:22px;font-weight:600;letter-spacing:.3px;margin:0}
+.dot{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);margin:0 0 0 8px;padding:0}.dot.on{border-color:var(--ink)}
+.bar{display:flex;align-items:center;gap:14px;margin-bottom:6px}.bar .sy{margin-left:auto}
+button{font:inherit;cursor:pointer;border:0;background:none;color:var(--ink)}
+.flt{color:var(--muted);font-size:14px;padding:4px 0}.flt.on{color:var(--ink);border-bottom:2px solid var(--accent)}
+.lnk{color:var(--muted);font-size:13px;padding:4px 0;margin-right:14px}.lnk:hover{color:var(--accent)}
+.sy{font-size:12px;margin:0}
+.arc{display:block;margin:16px 0}
+.item{border-bottom:1px solid var(--line);padding:14px 0}
+.top{display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.nm{font-size:18px;font-weight:600}.sub{font-size:13px;color:var(--muted);margin-top:2px}
+.chev{color:var(--muted);font-size:22px;transition:transform .15s}.chev.o{transform:rotate(90deg)}
+.tag{font-size:11px;font-weight:600;color:var(--accent);border:1px solid var(--accent);border-radius:10px;padding:0 7px;margin-left:8px;vertical-align:2px}
+.bd{padding-top:10px}
+.bi{width:100%;font:inherit;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:7px 0}
+.bi:focus{outline:0;border-bottom-color:var(--accent)}
+.bi::placeholder{color:var(--muted);opacity:.7}
+.nmi{font-size:17px;font-weight:600}
+.g{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:8px 0 2px}.g label,.fgl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.g .bi,.fgl .bi{font-size:15px;color:var(--ink);text-transform:none;letter-spacing:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fgl{display:inline-block;width:110px;margin-top:8px}
+.pt{background:var(--sf);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:10px 0}
+.pl{display:flex;align-items:baseline;gap:6px}.pn{flex:1;font-weight:600}.pm{width:64px;text-align:right}.pf{width:62px}.u{font-size:12px;color:var(--muted)}
+.pa{margin-top:2px}
+.abv{color:var(--accent);font-weight:600;font-size:14px;margin-left:auto;white-space:nowrap}
+.lg{display:flex;gap:8px;align-items:center}.ld{width:130px;flex:none;font-size:13px;color:var(--muted)}
+.ft{display:flex;flex-wrap:wrap;margin-top:12px;align-items:center}
+.mv .n{width:44px;font:inherit;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--accent);text-align:center;margin:0 14px 0 -8px}
+.small{font-size:14px;color:var(--muted)}
+.fab{position:fixed;right:20px;bottom:calc(76px + env(safe-area-inset-bottom,0px));width:52px;height:52px;border-radius:50%;background:var(--accent);color:var(--on);font-size:30px;line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;color:var(--muted);padding:16px 2px;font-size:15px}nav button.on{color:var(--ink);font-weight:600;box-shadow:inset 0 2px 0 var(--accent)}
+.card{padding:6px 0 14px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.card h2{font-size:15px;margin:10px 0 4px}.card label{display:block;font-size:12px;color:var(--muted);margin:8px 0 2px}
+.card input{width:100%;font:inherit;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--line);padding:6px 0}
+.card .row{display:flex;gap:12px}.card .row>div{flex:1}
+.result{margin-top:10px;padding:10px;border:1px dashed var(--line);border-radius:8px}.big{font-size:28px;font-weight:700;color:var(--accent)}
+.f{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-top:10px}.f .bi{font-size:15px;color:var(--ink);text-transform:none;letter-spacing:0;display:block}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.g3{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:0 12px}
+.sec{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--accent);margin:20px 0 0}
+.src{font-size:13px;color:var(--muted);margin:4px 0 0;font-style:italic}
+.f .abv{display:block;margin:0;padding:8px 0;font-size:16px;min-height:1.3em}
+.pt>.f:first-child{margin-top:0}
+.st{font-size:24px;color:var(--line);padding:0 3px;line-height:1}.st.on{color:var(--accent)}
+.due{font-size:12px;color:var(--accent);font-weight:600;margin:0 8px 0 auto;white-space:nowrap}.top>div:first-child{flex:1;min-width:0}
+.rr{padding:4px 0;font-size:15px}.rr .small{margin-left:4px}
+.tabs{display:flex;gap:2px;margin:12px 0 6px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tb{padding:8px 10px;color:var(--muted);font-size:14px;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}.tb.on{color:var(--ink);font-weight:600;border-bottom-color:var(--accent)}
+.ab{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:18px;padding:7px 14px;margin:10px 8px 0 0;color:var(--ink);background:var(--sf)}
+.ab.fill{background:var(--accent);color:var(--on);border-color:var(--accent)}.ab.danger{color:#c0392b;border-color:#c0392b66}
+.ft{display:flex;flex-wrap:wrap;margin-top:18px;border-top:1px solid var(--line);padding-top:4px}
+.sp{display:flex;align-items:center;gap:8px;margin-top:16px;flex-wrap:wrap}.sp .n{width:52px;font:inherit;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--accent);text-align:center}.sp .ab{margin:0}
+.sp .sz{width:64px;font:inherit;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--accent);text-align:center}
+.dw{display:flex;align-items:center;position:relative}.dw .bi{flex:1;min-width:0}.cal{padding:0 2px 0 6px;color:var(--muted)}.cal:hover{color:var(--accent)}
+.dpk{position:absolute;left:0;bottom:0;width:1px;height:1px;opacity:0;border:0;padding:0;pointer-events:none}
+.ab.danger.solid{background:#d50000;color:#fff;border-color:#d50000;font-weight:600}
+html{min-height:100%}body{min-height:100vh}#app{min-height:60vh}
+.nm{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.nl{display:flex;align-items:baseline;min-width:0}.nt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.og{font-size:13px;font-weight:500;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.due2{color:var(--accent);font-weight:600}
+.rm{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}.rmm{flex:1;min-width:0;cursor:pointer}.rt{font-size:16px}
+.bdg{display:inline-block;min-width:16px;padding:0 5px;margin-left:5px;border-radius:9px;background:var(--accent);color:var(--on);font-size:11px;font-weight:700}
+.top{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.top input{-webkit-user-select:text;user-select:text}
+:root{--sec:#d32f2f}:root[data-theme="ember"],:root[data-theme="slate"]{--sec:#ff6b6b}
+.nm{font-size:15px;font-weight:600}.nl{flex:1}
+.dy{font-size:13px;font-weight:700;white-space:nowrap}.dy.pr{color:var(--ink)}.dy.sc{color:var(--sec)}
+.dy.bt{color:var(--muted);font-weight:600}
+.g2,.g3{display:block}
+.f{display:flex;align-items:center;gap:12px;margin:0;padding:0;border-bottom:1px solid var(--line);font-size:14px;text-transform:none;letter-spacing:0;color:var(--muted)}
+.f>span:first-child{flex:0 0 38%;min-width:0;line-height:1.2}
+.f .bi{border:0;font-size:16px;padding:12px 0;flex:1;min-width:0}
+.f textarea.bi{resize:none}
+.f:focus-within{border-bottom-color:var(--accent)}
+.f .abv{flex:1;padding:12px 0;margin:0}.f .dw{flex:1}
+.pt .f:last-of-type{border-bottom:0}
+.sec{margin-top:16px;font-size:11px}
+.back{display:block;margin:2px 0 6px;font-size:15px}
+nav button{font-size:14px}
+nav button{position:relative;white-space:nowrap}.bdg{position:absolute;top:7px;right:4px;margin:0}
+.dy{margin-right:8px}
+nav button{padding:21px 2px 13px}.bdg{top:3px;right:8px}
+.lg{flex-wrap:wrap}.lg .bi{min-width:130px}.lg .lnk{white-space:nowrap}
+.rr2{flex-wrap:nowrap;gap:10px}.rr2 .bi{min-width:0}.rr2 .dw{width:150px;flex:none}.rr2 .bi[data-f$="|sg"]{flex:1;border-bottom:1px solid var(--line)}
+#gear{background:none;border:0;color:var(--muted);font-size:24px;padding:4px 8px}
+#set{position:fixed;inset:0;z-index:50;background:var(--bg);padding:calc(24px + env(safe-area-inset-top,0px)) 18px;overflow:auto}
+#set[hidden]{display:none}#set>div{max-width:524px;margin:auto}#set h2{font-size:20px}
+#set label{display:block;margin:14px 0;color:var(--muted);font-size:14px}
+#set input{display:block;width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--sf);color:var(--ink)}
+#set .ok{background:var(--accent);color:var(--on);border:0;border-radius:8px;padding:12px 24px;font:inherit;font-weight:600;margin-top:18px}
+#dots .dot{width:32px;height:32px;margin:8px 12px 0 0}
+</style>
+</head>
+<body>
+<header><h1>Alchemia</h1><span id="st" style="margin-left:auto;font-size:12px;color:var(--muted)"></span><button id="gear" aria-label="Settings">⚙</button></header>
+<div id="app"></div>
+<div id="set" hidden><div><h2 id="sh"></h2><label>Your name<input id="sn" autocapitalize="words" autocomplete="off"></label><label>Sync link (from your Google Sheet)<input id="sl" type="url" autocomplete="off"></label><label>Passcode<input id="sp" type="password" autocomplete="off"></label><div id="sx"><button class="ok" id="pa">Allow notifications</button> <button class="ok" id="pt">Send test</button><p id="pm" style="font-size:13px;color:var(--muted)"></p>Theme<div id="dots"></div></div><button class="ok" id="ss">Save</button></div></div>
+<nav><button data-tab="batches">Batches</button><button data-tab="recipes">Recipes</button><button data-tab="reminders">Reminders</button><button data-tab="bottles">Bottles</button></nav>
+<script>
+const $=s=>document.querySelector(s), uid=()=>Math.random().toString(36).slice(2,9), today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+let ME='';try{ME=localStorage.getItem('mead-name')||''}catch(e){}
+const clone=x=>JSON.parse(JSON.stringify(x));
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function blank(){return{id:uid(),name:'',date:today(),vol:'',honey:'',liq:'',yeast:'',nutr:'',og:'',fg:'',notes:'',parts:[],log:[],ratings:[],todos:[],open:true,archived:false,by:ME}}
+let db={batches:[],recipes:[]},tab='batches',who='me';
+try{const s=localStorage.getItem('mead-log');if(s)db=JSON.parse(s)}catch(e){}
+const save=()=>{try{localStorage.setItem('mead-log',JSON.stringify(db))}catch(e){};window.queueSync&&window.queueSync()};
+const find=(k,id)=>db[k].find(x=>x.id===id);
+[...db.batches,...db.recipes].forEach(x=>{if(x.water&&!x.liq)x.liq=x.water+' L water';delete x.water;x.log=x.log||[];x.ratings=x.ratings||[];x.todos=x.todos||[];if(/^[\d.]+$/.test(x.honey||''))x.honey+=' kg';x.steps=x.steps||[];x.secSteps=x.secSteps||[];x.parts.forEach(p=>{p.todos=p.todos||[];p.steps=p.steps||[]});if(x.next||x.nextText){x.todos.push({id:uid(),text:x.nextText||'',date:x.next||'',done:false});x.next='';x.nextText=''}x.by=(!x.by||x.by==='me')?ME:(x.by==='friend'?'Sam':x.by);if(x.parts.length&&!x.secDate){x.secDate=x.parts.map(p=>p.date).filter(Boolean).sort()[0]||''}x.liq=x.liq||''});
+normRd();
+function abvOf(o,f){o=parseFloat(o);f=parseFloat(f);return o&&f&&f<=o?((o-f)*131.25).toFixed(1)+'% ABV':''}
+
+const fld=(l,r,v,t='text',x='')=>`<label>${l}<input type="${t}" ${x} ${/\|(name|honey|liq|add|yeast|nutr)$/.test(r)?'data-cap="1" autocapitalize="words"':''} data-f="${r}" value="${esc(v)}"></label>`;
+const ta=(l,r,v)=>`<label>${l}<textarea data-f="${r}">${esc(v)}</textarea></label>`;
+const row=(a,b)=>`<div class="row"><div>${a}</div><div>${b}</div></div>`;
+const num='inputmode="decimal" step="any"', gr='inputmode="decimal" step="0.001"';
+
+const THEMES=['honey','ember','sage','slate'],COL={honey:['#faf7f0','#c98a2b'],ember:['#17140f','#e3a94a'],sage:['#f2f5f0','#8a6d2f'],slate:['#12161c','#f0b04a']};
+let theme='honey';try{theme=localStorage.getItem('mead-theme')||'honey'}catch(e){}
+function setTheme(t){theme=t;document.documentElement.dataset.theme=t;document.querySelector('meta[name=theme-color]').content=COL[t][0];try{localStorage.setItem('mead-theme',t)}catch(e){}
+  $('#dots').innerHTML=THEMES.map(n=>`<button class="dot${n===t?' on':''}" data-th="${n}" aria-label="${n} theme" style="background:linear-gradient(135deg,${COL[n][0]} 50%,${COL[n][1]} 50%)"></button>`).join('')}
+const lnk=(a,r,t)=>`<button class="lnk" data-act="${a}" data-r="${r}">${t}</button>`;
+const bi=(r,v,ph,cls='',t='text',x='')=>`<input class="bi ${cls}" type="${t}" ${x} ${/\|(name|honey|liq|add|yeast|nutr)$/.test(r)?'data-cap="1" autocapitalize="words"':''} data-f="${r}" value="${esc(v)}" placeholder="${ph}">`;
+function dueTxt(x){const dd=t=>dayDiff(t.date,today());const L=allTodos(x).filter(t=>!t.done&&t.date).sort((a,b)=>a.date>b.date?1:-1);if(!L.length)return'';const t=L[0],d=dd(t),n=L.filter(q=>dd(q)<=7).length;if(d>7)return'';return (t.text||'Reminder')+' \u00b7 '+(d<0?'overdue':d===0?'today':d===1?'tomorrow':'in '+d+' days')+(n>1?' (+'+(n-1)+' more)':'')}
+function addDays(d,n){return new Date(Date.parse(d)+n*864e5).toISOString().slice(0,10)}
+function dayDiff(a,b){return Math.round((Date.parse(a)-Date.parse(b))/864e5)}
+function allTodos(x){return (x.todos||[]).concat(...x.parts.map(p=>(p.todos||[]).map(t=>Object.assign({},t,{text:(p.name?p.name+': ':'')+t.text}))))}
+function stepsFrom(x){const out=[],add=(text,date)=>{if(!date||!text)return;const sec=x.parts.length&&x.secDate&&date>=x.secDate;out.push({id:uid(),text:text,when:sec?'secondary':'primary',day:sec?dayDiff(date,x.secDate):dayDiff(date,x.date)})};
+  x.log.forEach(l=>{if(/^Done \(/.test(l.text))return;add(l.text.replace(/^Done: /,''),l.date)});
+  x.todos.filter(t=>!t.done).forEach(t=>add(t.text,t.date));
+  return out.sort((a,b)=>a.when===b.when?a.day-b.day:(a.when==='primary'?-1:1))}
+function partSteps(p,x){const base=x.secDate||x.date;return (p.todos||[]).filter(t=>t.text).map(t=>({id:uid(),text:t.text,day:t.date&&base?dayDiff(t.date,base):0}))}
+function genSec(x){if(!x.secDate)return;(x.secSteps||[]).forEach(q=>x.todos.push({id:uid(),text:q.text,date:addDays(x.secDate,+q.day||0),done:false}));x.secSteps=[];
+  x.parts.forEach(p=>{p.todos=p.todos||[];(p.steps||[]).forEach(q=>p.todos.push({id:uid(),text:q.text,date:addDays(x.secDate,+q.day||0),done:false}));p.steps=[]})}
+function stepsUI(r,list,sub){let h=sub?'<div class="small" style="margin-top:10px">Steps (days counted from moving to secondary)</div>':'<div class="sec">Primary steps</div><div class="small">Days counted from the start date</div>';
+  list.forEach(q=>{const sr=r+'|@st|'+q.id;h+=`<div class="lg"><span class="u">Day</span>${bi(sr+'|day',q.day,'0','pm','number','inputmode="numeric"')}${bi(sr+'|text',q.text,'e.g. degas')}${lnk('delstep',sr,'\u2715')}</div>`});return h}
+function partTasks(pr,p,B,x){let h='';
+  if(B){if(x.by!==ME)return'';(p.todos||[]).filter(t=>!t.done).forEach(t=>{const tr=pr+'|@pt|'+t.id;h+=`<div class="lg">${dIn(tr+'|date',t.date,'ld')}${bi(tr+'|text',t.text,'e.g. remove spice')}${lnk('ptododone',tr,'\u2713 Done')}${lnk('ptodel',tr,'\u2715')}</div>`});return h?'<div class="small" style="margin-top:8px">Reminders for this part</div>'+h:''}
+  (p.steps||[]).forEach(q=>{const sr=pr+'|@ps|'+q.id;h+=`<div class="lg"><span class="u">Day</span>${bi(sr+'|day',q.day,'0','pm','number','inputmode="numeric"')}${bi(sr+'|text',q.text,'e.g. remove spice')}${lnk('delpstep',sr,'\u2715')}</div>`});
+  return h?'<div class="small" style="margin-top:8px">Steps for this part (days after moving to secondary)</div>'+h:''}
+
+const stars=(n,act,r)=>[1,2,3,4,5].map(i=>`<button class="st${i<=n?' on':''}" data-act="${act}" data-r="${r}" data-n="${i}" aria-label="${i} stars">\u2605</button>`).join('');
+function days(d){if(!d)return'';const n=Math.floor((Date.now()-new Date(d))/864e5);return n>=0?'day '+n:''}
+const fmt=d=>d?new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'';
+const lab=(t,inner)=>`<label class="f"><span>${t}</span>${inner}</label>`;
+const fmtD=d=>d&&d.length>=10?d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4):'';
+function parseD(v){const m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec((v||'').trim());if(!m)return'';const d=+m[1],mo=+m[2];return(mo<1||mo>12||d<1||d>31)?'':m[3]+'-'+m[2]+'-'+m[1]}
+const val=t=>{if(t.dataset.date)return parseD(t.value);if(t.dataset.cap){const v=titleCase(t.value);t.value=v;return v}return t.value};
+const CAL='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
+const dIn=(r,iso,cls='')=>`<span class="dw ${cls}">`+bi(r,fmtD(iso),'DD/MM/YYYY','','text','inputmode="numeric" maxlength="10" data-date="1"')+`<button class="cal" data-cal="1" aria-label="Pick a date" tabindex="-1">${CAL}</button><input type="date" class="dpk" tabindex="-1" aria-hidden="true"></span>`;
+const btn=(a,r,t,c='')=>`<button class="ab ${c}" data-act="${a}" data-r="${r}">${t}</button>`;
+function bottleMl(t){let tot=0;String(t||'').replace(/(\d+(?:[.,]\d+)?)\s*[x\u00d7*]\s*(\d+(?:[.,]\d+)?)\s*(ml|cl|l)?/gi,(m,n,sz,u)=>{n=parseFloat(n.replace(',','.'));sz=parseFloat(sz.replace(',','.'));u=(u||'ml').toLowerCase();tot+=n*sz*(u==='l'?1000:u==='cl'?10:1);return m});return tot}
+function bottleBlock(ref,o,ml){if(!o.bottled)return'';const tot=bottleMl(o.bottles);
+  return lab('Bottled on',dIn(ref+'|bottled',o.bottled))+lab('Bottles',bi(ref+'|bottles',o.bottles,'e.g. 4 \u00d7 750 mL, 2 \u00d7 330 mL'))+(tot>0?`<div class="small" style="margin-top:4px">${fmtNum(tot/1000)} L bottled${ml>0?' of '+fmtNum(ml/1000)+' L':''}</div>`:'')+lnk('unbottle',ref,'Not bottled yet')}
+function syncFg(o){const L=(o.rd||[]).filter(q=>parseFloat(q.sg)>0).sort((a,b)=>a.date>b.date?1:-1);o.fg=L.length?L[L.length-1].sg:''}
+function normRd(){db.batches.forEach(x=>{x.rd=x.rd||[];if(x.fg&&!x.rd.length)x.rd.push({id:uid(),date:x.secDate||x.date||today(),sg:x.fg});x.parts.forEach(p=>{p.rd=p.rd||[];if(p.fg&&!p.rd.length)p.rd.push({id:uid(),date:x.secDate||x.date||today(),sg:p.fg})})});db.recipes.forEach(x=>{x.rd=x.rd||[];x.parts.forEach(p=>{p.rd=p.rd||[]})})}
+function gravChart(pts){const P=pts.filter(q=>q.date&&parseFloat(q.sg)>0).map(q=>({t:Date.parse(q.date),g:parseFloat(q.sg),d:q.date})).sort((a,b)=>a.t-b.t);
+  if(P.length<3||P[0].t===P[P.length-1].t)return'';
+  const t0=P[0].t,t1=P[P.length-1].t,gs=P.map(q=>q.g),g1=Math.max(...gs),g0=Math.min(...gs),X=t=>36+(t-t0)/(t1-t0)*256,Y=g=>g1===g0?32:8+(g1-g)/(g1-g0)*48;
+  const pl=P.map(q=>X(q.t).toFixed(1)+','+Y(q.g).toFixed(1)).join(' ');
+  return `<svg viewBox="0 0 300 80" style="width:100%;height:auto;display:block;margin:6px 0 2px" role="img" aria-label="Gravity over time"><line x1="36" y1="60" x2="292" y2="60" stroke="var(--line)"/><polyline points="${pl}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${P.map(q=>`<circle cx="${X(q.t).toFixed(1)}" cy="${Y(q.g).toFixed(1)}" r="3" fill="var(--accent)"/>`).join('')}<text x="0" y="12" font-size="10" style="fill:var(--muted)">${g1.toFixed(3)}</text><text x="0" y="60" font-size="10" style="fill:var(--muted)">${g0.toFixed(3)}</text><text x="36" y="76" font-size="10" style="fill:var(--muted)">${fmtD(P[0].d).slice(0,5)}</text><text x="292" y="76" font-size="10" text-anchor="end" style="fill:var(--muted)">${fmtD(P[P.length-1].d).slice(0,5)}</text></svg>`}
+function readingsBlock(ref,o,pre){const L=(o.rd||[]).slice().sort((a,b)=>a.date>b.date?1:-1);let h=L.length?'<div class="small" style="margin-top:10px">Gravity readings</div>':'';h+=gravChart((pre||[]).concat(o.rd||[]));
+  L.forEach(q=>{const qr=ref+'|@rd|'+q.id;h+=`<div class="lg rr2">${dIn(qr+'|date',q.date,'ld')}${bi(qr+'|sg',q.sg,'1.000','','number',gr)}${lnk('delrd',qr,'\u2715')}</div>`});
+  return h+btn('addrd',ref,'+ Gravity reading')}
+function tabIds(x,k){const B=k==='batches',np=x.parts.length,sec=B?!!x.secDate:np>0;return B?['primary'].concat(sec?['secondary']:[],['log']):['primary'].concat(np?['secondary']:[],['steps','ratings'])}
+function curTabId(x,k,tb){const B=k==='batches',sec=B?!!x.secDate:x.parts.length>0;return tb.includes(x.tab)?x.tab:(B&&sec?'secondary':'primary')}
+function card(x,k){
+  const r=k+'|'+x.id,B=k==='batches',np=x.parts.length,mine=x.by===ME;
+  const sec=B?!!x.secDate:np>0;
+  const isBot=B&&((sec&&np>0)?x.parts.every(p=>p.bottled):!!x.bottled);
+  const stage=B?(isBot?'Bottled':sec?'Secondary':'Primary'):(np?'Primary + secondary':'Primary only');
+  const dd=B?(isBot?'':sec?days(x.secDate):days(x.date)):'';
+  const rt0=x.ratings||[],avg=rt0.length?rt0.reduce((a,q)=>a+q.stars,0)/rt0.length:0;
+  const sc=(x.steps||[]).length+x.parts.reduce((a,p)=>a+(p.steps||[]).length,0);
+  const sub=[stage,dd,!B&&np&&np+(np>1?' parts':' part'),!B&&sc&&sc+(sc>1?' steps':' step'),!B&&avg&&'\u2605 '+avg.toFixed(1)+' ('+rt0.length+')'].filter(Boolean).join('  \u00b7  ');
+  const du=B&&mine?dueTxt(x):'';
+  const abvn=(o,f)=>{o=parseFloat(o);f=parseFloat(f);return o&&f&&f<=o?(o-f)*131.25:null};
+  const av=abvn(x.og,x.fg),abvT=av!=null?av.toFixed(1)+'%':'';
+  const gravT=x.og?'OG '+x.og+(parseFloat(x.fg)>0?' \u2192 FG '+x.fg:''):'';
+  const sub2=B?[stage,gravT,abvT].filter(Boolean).join('  \u00b7  '):[gravT,abvT,avg&&'\u2605 '+avg.toFixed(1)+' ('+rt0.length+')'].filter(Boolean).join('  \u00b7  ');
+  let h=`<div class="item" data-mine="${mine?1:0}"><div class="top" data-tog="${r}"><div style="flex:1;min-width:0"><div class="nm"><span class="nl">${x._rn&&mine?bi(r+'|name',x.name,'Name','nmi rn'):`<span class="nt">${esc(x.name||'Untitled')}</span>`}${!mine?`<span class="tag">${esc(x.by)}</span>`:''}</span>${B&&!x.archived&&(isBot||dd)?(isBot?'<span class="dy bt">Bottled</span>':`<span class="dy ${sec?'sc':'pr'}">${esc(dd.replace(/^day/,'Day'))}</span>`):''}</div><div class="sub">${esc(sub2)}</div></div><span class="chev${x.open?' o':''}">\u203a</span></div>`;
+  if(!x.open)return h+'</div>';
+  const tabs=B?[['primary','Primary']].concat(sec?[['secondary','Secondary']]:[],[['log','Reminders & log']]):[['primary','Primary']].concat(np?[['secondary','Secondary']]:[],[['steps','Steps'],['ratings','Ratings'+(avg?' \u2605'+avg.toFixed(1):'')]]);
+  const tab=tabs.some(t=>t[0]===x.tab)?x.tab:(B&&sec?'secondary':'primary');
+  h+='<div class="bd">';
+  if(x.src)h+=`<div class="src">${esc(x.src)}</div>`;
+  h+='<div class="tabs keep">'+tabs.map(t=>`<button class="tb${t[0]===tab?' on':''}" data-act="tab" data-r="${r}" data-t="${t[0]}">${t[1]}</button>`).join('')+'</div>';
+  if(tab==='primary'){
+    h+=B?'<div class="g2">'+lab('Start date',dIn(r+'|date',x.date))+lab('Batch size (L)',bi(r+'|vol',x.vol,'0','','number',num))+'</div>':'<div class="g2">'+lab('Batch size (L)',bi(r+'|vol',x.vol,'0','','number',num))+lab('Target gravity (OG)',bi(r+'|og',x.og,'1.000','','number',gr))+'</div>';
+    h+=lab('Honey',bi(r+'|honey',x.honey,'e.g. 1.2 kg Orange Blossom'))+lab('Liquid',bi(r+'|liq',x.liq,'e.g. 2 L Grape Juice'))+lab('Other additions',bi(r+'|add',x.add,'e.g. 20 g Hibiscus'));
+    h+='<div class="g2">'+lab('Yeast',bi(r+'|yeast',x.yeast,'e.g. EC-1118'))+lab('Nutrients',bi(r+'|nutr',x.nutr,'e.g. Fermaid-O'))+'</div>';
+    h+=B?lab('Starting gravity (OG)',bi(r+'|og',x.og,'1.000','','number',gr))+readingsBlock(r,x,[{date:x.date,sg:x.og}])+lab(sec?'Alcohol after primary (ABV)':'Alcohol so far (ABV)',`<span class="abv" data-abv="${r}"></span>`)
+      :'<div class="g2">'+lab('Expected gravity after primary',bi(r+'|fg',x.fg,'1.000','','number',gr))+lab('Expected alcohol after primary',`<span class="abv" data-abv="${r}"></span>`)+'</div>';
+    if(B&&!sec){
+      if(np){h+='<div class="sec">Secondary plan</div><div class="small">Parts you plan to make when you move to secondary.</div>';x.parts.forEach(p=>{const pr=r+'|'+p.id;h+='<div class="lg">'+bi(pr+'|name',p.name,'Part name','pn')+bi(pr+'|add',p.add,'Additions, e.g. 50 g Lavender')+lnk('delpart',pr,'\u2715')+'</div>'})}
+      h+=btn('addpart',r,'+ Plan a part')+(mine&&!x.bottled?btn('bottle',r,'Bottle without secondary'):'');
+      h+=np?`<div class="sp">${btn('tosec',r,'Move to secondary','fill')}</div>`:`<div class="sp"><span>Ready for secondary? Split into</span><input class="n" type="number" min="1" value="2" inputmode="numeric"><span>part(s)</span>${btn('split',r,'Move to secondary','fill')}</div>`}
+    else if(!B&&!np)h+=`<div class="sp"><span>Ready for secondary? Split into</span><input class="n" type="number" min="1" value="2" inputmode="numeric"><span>part(s)</span>${btn('split',r,'Move to secondary','fill')}</div>`;
+  }
+  if(tab==='primary'&&B&&x.bottled&&!(sec&&np>0))h+='<div class="sec">Bottled</div>'+bottleBlock(r,x,parseFloat(x.vol)*1000);
+  if(tab==='secondary'){
+    if(B)h+=lab('Moved to secondary on',dIn(r+'|secDate',x.secDate));
+    x.parts.forEach(p=>{const pr=r+'|'+p.id;
+      h+='<div class="pt">'+lab('Part name',bi(pr+'|name',p.name,'e.g. Lavender','pn'))+'<div class="g3">'+lab('Volume (mL)',bi(pr+'|ml',p.ml,'0','','number',num))+(B?'':lab('Expected final gravity',bi(pr+'|fg',p.fg,'1.000','','number',gr)))+lab(B?'Alcohol so far (ABV)':'Expected alcohol (ABV)',`<span class="abv" data-abv="${pr}"></span>`)+'</div>'
+       +(B?readingsBlock(pr,p):'')+lab('Additions',bi(pr+'|add',p.add,'e.g. 50 g lavender'))+(B?`<div class="f"><span>Your rating</span><div>${stars(p.rate||0,'pstar',pr)}</div></div>`:'')+lab('Tasting notes',bi(pr+'|taste',p.taste,'e.g. floral, a bit sweet'))
+       +(B?bottleBlock(pr,p,parseFloat(p.ml)):'')+partTasks(pr,p,B,x)+'<div class="pa">'+(B?btn('approve',pr,'Approve as recipe')+(mine?btn('addptodo',pr,'+ Reminder')+(p.bottled?'':btn('bottle',pr,'Bottled')):''):btn('addpstep',pr,'+ Step'))+btn('delpart',pr,'Remove part','danger')+'</div></div>'});
+    h+=btn('addpart',r,'+ Add part','fill');
+  }
+  if(tab==='log'){
+    if(mine){const open_=(x.todos||[]).filter(t=>!t.done).sort((a,b)=>(a.date||'9')>(b.date||'9')?1:-1);
+      if(open_.length)h+='<div class="sec">Reminders</div>';
+      open_.forEach(t=>{const tr=r+'|@td|'+t.id;h+=`<div class="lg">${dIn(tr+'|date',t.date,'ld')}${bi(tr+'|text',t.text,'e.g. degas, rack, add nutrients')}${lnk('tododone',tr,'\u2713 Done')}${lnk('deltodo',tr,'\u2715')}</div>`});
+      h+=btn('addtodo',r,'+ Reminder','fill')}
+    if(x.log.length)h+='<div class="sec">Log</div>';
+    x.log.forEach(l=>{const lr=r+'|@log|'+l.id;h+=`<div class="lg">${dIn(lr+'|date',l.date,'ld')}${bi(lr+'|text',l.text,'What did you do?')}${lnk('dellog',lr,'\u2715')}</div>`});
+    h+=btn('addlog',r,'+ Log entry')+lab('Notes',`<textarea class="bi" rows="2" data-f="${r}|notes">${esc(x.notes)}</textarea>`);
+  }
+  if(tab==='steps'){
+    const ps=(x.steps||[]).filter(q=>q.when!=='secondary'),ss=(x.steps||[]).filter(q=>q.when==='secondary');
+    h+=stepsUI(r,ps,0)+`<button class="ab" data-act="addstep" data-r="${r}" data-w="primary">+ Primary step</button>`;
+    h+='<div class="sec">Secondary steps</div>'+stepsUI(r,ss,1)+`<button class="ab" data-act="addstep" data-r="${r}" data-w="secondary">+ Secondary step</button>`;
+    if(np)h+='<div class="small" style="margin-top:10px">Steps for a single part (like removing a spice) are inside that part, under Secondary.</div>';
+    h+=lab('Recipe notes',`<textarea class="bi" rows="2" data-f="${r}|notes">${esc(x.notes)}</textarea>`);
+  }
+  if(tab==='ratings'){const rt=x.ratings||[],m=rt.find(q=>q.user===ME),others=rt.filter(q=>q.user!==ME);
+    h+=(others.length?others.map(q=>`<div class="rr"><strong>${esc(q.user)}</strong> ${'\u2605'.repeat(q.stars)}<span class="small">${q.how==='made'?'made it':'tasted'}${q.note?' \u00b7 '+esc(q.note):''}</span></div>`).join(''):'<div class="small" style="margin-top:8px">No ratings from others yet.</div>')
+     +`<div class="keep"><div class="f"><span>Your rating</span><div>${stars(m?m.stars:0,'rstar',r)}</div></div>`+(m?lab('Your comment',bi(r+'|@rt|'+m.id+'|note',m.note,'What did you think?'))+lnk('rhow',r,m.how==='made'?'Made it myself (tap to change)':'Only tasted (tap to change)'):'')+'</div>';
+  }
+  h+='<div class="ft">'+(B?btn('torecipe',r,'Save as recipe')+btn('archive',r,x.archived?'Restore':'Archive',isBot&&!x.archived?'fill':''):`<div class="sp keep" style="width:100%;margin:8px 0 0"><span>Start a batch of</span><input class="sz" type="number" step="any" inputmode="decimal" value="${esc(x.vol)}"><span>L</span>${btn('tobatch',r,'Start batch','fill')}</div>`)+(!mine?btn('copy',r,'Copy to mine','fill'):'')+btn('del',r,'Delete','danger solid')+'</div></div></div>';
+  return h;
+}
+function tools(){return `<div class="card"><h2>Alcohol content</h2>`+row(`<label>Starting gravity<input id="og" type="number" ${gr} placeholder="1.100"></label>`,`<label>Final gravity<input id="fg" type="number" ${gr} placeholder="1.010"></label>`)+`<div class="result" id="abv-out"><span class="small">Enter both readings.</span></div></div>
+<div class="card"><h2>Backup</h2><p class="small">This is a manual copy of all your data as text. Keep it somewhere safe. To restore, paste it back and tap Restore.</p><textarea id="bk" rows="4" style="width:100%;font-size:12px"></textarea><div><button class="lnk" data-act="bkshow" data-r="">Show backup text</button><button class="lnk" data-act="bkrestore" data-r="">Restore from text</button></div><p class="small" id="bkmsg"></p></div>`}
+function bindTools(){
+  const a=()=>{const o=parseFloat($('#og').value),f=parseFloat($('#fg').value),out=$('#abv-out');
+    out.innerHTML=!o||!f?'<span class="small">Enter both readings.</span>':f>o?'<span class="small">FG should be lower than OG.</span>':`<div class="big">${((o-f)*131.25).toFixed(1)}% ABV</div><div class="small">${f>1.010?'Expect it sweet.':'Dry to off-dry.'}</div>`};
+  const h=()=>{const v=parseFloat($('#vol').value),g=parseFloat($('#tog').value),out=$('#honey-out');
+    if(!v||!g||g<=1){out.innerHTML='<span class="small">Enter size and target.</span>';return}
+    const kg=(g-1)*1000/292*v;out.innerHTML=`<div class="big">${kg.toFixed(2)} kg honey</div><div class="small">Top up with water to ${v} L total (about ${(v-kg*0.7).toFixed(1)} L water).</div>`};
+  ['og','fg'].forEach(i=>$('#'+i).oninput=a);
+}
+function updAbv(){document.querySelectorAll('[data-abv]').forEach(e=>{const a=e.dataset.abv.split('|'),x=find(a[0],a[1]);if(!x)return;const t=a[2]?x.parts.find(p=>p.id===a[2]):x;e.textContent=t?abvOf(x.og,t.fg):'';const fl=e.closest('.f');if(fl)fl.style.display=e.textContent?'':'none'})}
+const shown=x=>who==='all'||x.by===(who==='me'?ME:who);
+function collapseAll(){db.batches.concat(db.recipes).forEach(x=>{x.open=false});save()}
+function ageT(d){if(d<1)return'today';if(d<60)return d+(d===1?' day':' days');if(d<730)return Math.floor(d/30.4)+' months';return Math.floor(d/365)+' years'}
+function bottleN(t){let n=0;String(t||'').replace(/(\d+(?:[.,]\d+)?)\s*[x\u00d7*]\s*(\d+(?:[.,]\d+)?)\s*(?:ml|cl|l)?/gi,(m,c)=>{n+=parseFloat(c.replace(',','.'));return m});return n}
+function abvNum(o,f){o=parseFloat(o);f=parseFloat(f);return o&&f&&f<=o?(o-f)*131.25:null}
+function botItems(){const out=[];db.batches.filter(b=>b.by===ME).forEach(x=>{
+  if(x.secDate&&x.parts.length)x.parts.filter(p=>p.bottled).forEach(p=>out.push({x:x,o:p,part:p.name||'Part',date:p.bottled,t:'secondary',fg:p.fg,rate:p.rate,taste:p.taste}));
+  else if(x.bottled)out.push({x:x,o:x,part:'',date:x.bottled,t:'primary',fg:x.fg,rate:0,taste:''})});
+  return out.sort((a,b)=>a.date>b.date?1:-1)}
+function botTab(){const L=botItems();if(!L.length)return'<p class="small">No bottles yet. Tap Bottled on a part, or Bottle without secondary, inside a batch.</p>';
+  const ml=L.reduce((a,i)=>a+bottleMl(i.o.bottles),0),n=L.reduce((a,i)=>a+bottleN(i.o.bottles),0);
+  let h='<div class="small" style="margin:4px 0 8px">'+(n?fmtNum(n)+' bottles \u00b7 ':'')+fmtNum(ml/1000)+' L in total, oldest first</div>';
+  L.forEach(i=>{const av=abvNum(i.x.og,i.fg!=null&&i.fg!==''?i.fg:i.x.fg),age=ageT(dayDiff(today(),i.date));
+    h+=`<div class="rm"><div class="rmm" data-act="goto" data-r="batches|${i.x.id}" data-t="${i.t}"><div class="rt">${esc(i.x.name||'Untitled')}${i.part?' \u00b7 '+esc(i.part):''}</div><div class="small">${esc(i.o.bottles||'No bottle details yet')}${av!=null?' \u00b7 '+av.toFixed(1)+'%':''}${i.rate?' \u00b7 \u2605 '+i.rate:''}</div>${i.taste?`<div class="small">${esc(i.taste)}</div>`:''}</div><div class="small" style="white-space:nowrap;text-align:right">${esc(age)}<br>${fmtD(i.date)}</div></div>`});return h}
+function remItems(){const out=[];db.batches.filter(b=>b.by===ME&&!b.archived).forEach(x=>{(x.todos||[]).filter(t=>!t.done).forEach(t=>out.push({x:x,t:t,part:'',ref:'batches|'+x.id+'|@td|'+t.id,act:'tododone',go:'log'}));x.parts.forEach(p=>(p.todos||[]).filter(t=>!t.done).forEach(t=>out.push({x:x,t:t,part:p.name||'part',ref:'batches|'+x.id+'|'+p.id+'|@pt|'+t.id,act:'ptododone',go:'secondary'})))});return out.sort((a,b)=>(a.t.date||'9999')>(b.t.date||'9999')?1:-1)}
+function remCount(){return remItems().filter(i=>i.t.date&&dayDiff(i.t.date,today())<=7).length}
+function remTab(){const L=remItems();if(!L.length)return'<p class="small">No reminders. Add them inside a batch.</p>';const dd=i=>dayDiff(i.t.date,today());
+  const G=[['Overdue',i=>i.t.date&&dd(i)<0],['Today',i=>i.t.date&&dd(i)===0],['Next 7 days',i=>i.t.date&&dd(i)>0&&dd(i)<=7],['Later',i=>i.t.date&&dd(i)>7],['No date',i=>!i.t.date]];let h='';
+  G.forEach(g=>{const f=L.filter(g[1]);if(!f.length)return;h+='<div class="sec">'+g[0]+'</div>'+f.map(i=>`<div class="rm"><div class="rmm" data-act="goto" data-r="batches|${i.x.id}" data-t="${i.go}"><div class="rt">${esc(i.t.text||'Reminder')}</div><div class="small">${esc(i.x.name||'Untitled')}${i.part?' \u00b7 '+esc(i.part):''}${i.t.date?' \u00b7 '+fmtD(i.t.date):''}</div></div>${lnk(i.act,i.ref,'\u2713 Done')}</div>`).join('')});return h}
+function R(){
+  const rb=document.querySelector('nav [data-tab="reminders"]');if(rb){const n=remCount();rb.innerHTML='Reminders'+(n?`<span class="bdg">${n}</span>`:'')}
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===(tab==='archive'?'batches':tab)));
+  let h='';
+  if(tab==='tools')h=tools();
+  else if(tab==='reminders')h=remTab();
+  else if(tab==='bottles')h=botTab();
+  else{const k=tab==='recipes'?'recipes':'batches',ar=tab==='archive',list=db[k].filter(x=>(ar?x.archived:(k==='recipes'||!x.archived))&&shown(x)).sort((a,b)=>k==='batches'?String(a.date||'9999').localeCompare(String(b.date||'9999')):0);
+    if(list.some(x=>x.open)){h='<button class="lnk back" data-act="back" data-r="">\u2039 Back</button>'+card(list.find(x=>x.open),k)}else{h='<div class="bar">'+(ar?'<button class="lnk" data-go="batches">\u2039 Batches</button>':['me'].concat([...new Set(db.batches.concat(db.recipes).map(x=>x.by))].filter(u=>u!==ME),['all']).map(w=>`<button class="flt${who===w?' on':''}" data-who="${esc(w)}">${w==='all'?'Everyone':w==='me'?'Me':esc(w)}</button>`).join(''))+'</div>'
+      +(list.map(x=>card(x,k)).join('')||`<p class="small">${ar?'Nothing archived.':'Nothing here yet. Tap + to start.'}</p>`);
+    if(k==='batches'&&!ar){const n=db.batches.filter(x=>x.archived&&shown(x)).length;if(n)h+=`<button class="lnk arc" data-go="archive">Archived (${n})</button>`}
+    if(!ar)h+=`<button class="fab" data-act="new" data-r="${k}" aria-label="New">+</button>`}}
+  $('#app').innerHTML=h;if(tab==='tools')bindTools();updAbv();
+  document.querySelectorAll('.item[data-mine="0"]').forEach(c=>{c.querySelectorAll('input,textarea').forEach(i=>{if(!i.closest('.keep'))i.disabled=true});c.querySelectorAll('button[data-act]').forEach(b=>{if(b.dataset.act!=='copy'&&!b.closest('.keep'))b.remove()})});
+  const oid=(db.batches.concat(db.recipes).find(x=>x.open)||{}).id;if(oid!==R._o){R._o=oid;window.scrollTo(0,0)}
+}
+const UN=new Set(['g','kg','mg','ml','l','tsp','tbsp','oz','lb','lbs','cl','dl']),SM=new Set(['and','of','with','the','a','an','in','on','for','to','or','at','by']);
+function fmtNum(n){return String(n<10?Math.round(n*100)/100:n<100?Math.round(n*10)/10:Math.round(n))}
+function scaleText(s,f){s=s||'';return s.replace(/\d+(?:\.\d+)?/g,(m,off)=>{const b=s[off-1]||'',a=s.slice(off+m.length);
+  if(/[A-Za-z\-_.\/]/.test(b))return m;
+  if(/^[\/\-]\d/.test(a)||/^\.\d/.test(a))return m;
+  if(/^\s*(days?|hours?|weeks?|months?|minutes?|mins?|%)/i.test(a))return m;
+  const ma=/^([A-Za-z]+)/.exec(a);if(ma&&!UN.has(ma[1].toLowerCase()))return m;
+  return fmtNum(parseFloat(m)*f)})}
+function titleCase(s){let pn=false,first=true;return s.replace(/\S+/g,w=>{const isNum=/^\d/.test(w),hasD=/\d/.test(w);let o=w;
+  if(isNum||hasD||(pn&&UN.has(w.toLowerCase()))){}
+  else if(!first&&SM.has(w.toLowerCase()))o=w.toLowerCase();
+  else o=w.charAt(0).toUpperCase()+w.slice(1);
+  pn=isNum;first=false;return o})}
+document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.date){const d=e.target.value.replace(/\D/g,'').slice(0,8);e.target.value=d.length>4?d.slice(0,2)+'/'+d.slice(2,4)+'/'+d.slice(4):d.length>2?d.slice(0,2)+'/'+d.slice(2):d}});
+document.addEventListener('change',e=>{const p=e.target;if(p.classList&&p.classList.contains('dpk')&&p.value){const t=p.closest('.dw').querySelector('input[data-date]');if(t&&!t.disabled){t.value=fmtD(p.value);t.dispatchEvent(new Event('change',{bubbles:true}))}}});
+document.addEventListener('change',e=>{
+  const f=e.target.dataset.f;if(!f)return;const a=f.split('|'),x=find(a[0],a[1]);if(!x)return;
+  if(a.length===3)x[a[2]]=val(e.target);else if(a.length===6){const p=x.parts.find(p=>p.id===a[2]);const l=p&&(a[3]==='@ps'?p.steps:a[3]==='@rd'?p.rd:p.todos).find(l=>l.id===a[4]);if(l){l[a[5]]=val(e.target);if(a[3]==='@rd')syncFg(p)}}else if(a.length===5){const l=(a[2]==='@rt'?x.ratings:a[2]==='@td'?x.todos:a[2]==='@st'?x.steps:a[2]==='@rd'?x.rd:x.log).find(l=>l.id===a[3]);if(l)l[a[4]]=val(e.target);if(a[2]==='@rd')syncFg(x)}else{const p=x.parts.find(p=>p.id===a[2]);if(p)p[a[3]]=val(e.target)}
+  if(a[0]==='batches'&&a.length===3&&a[2]==='secDate'&&x.secDate){genSec(x);save();R();return}save();updAbv();if(f.indexOf('@rd')>-1)setTimeout(()=>{const ae=document.activeElement;if(!ae||!/INPUT|TEXTAREA/.test(ae.tagName))R()},80);
+});
+document.addEventListener('click',e=>{
+  const th=e.target.closest('[data-th]');if(th){setTheme(th.dataset.th);return}
+  const go=e.target.closest('[data-go]');if(go){tab=go.dataset.go;collapseAll();R();return}
+  const cb=e.target.closest('[data-cal]');if(cb){const w=cb.closest('.dw'),pk=w.querySelector('.dpk'),t=w.querySelector('input[data-date]');if(t.disabled)return;const iso=parseD(t.value);if(iso)pk.value=iso;try{pk.showPicker()}catch(_){pk.click()}return}
+  const wb=e.target.closest('[data-who]');if(wb){who=wb.dataset.who;collapseAll();R();return}
+  const nb=e.target.closest('nav button');if(nb){tab=nb.dataset.tab;collapseAll();R();return}
+  const tg=e.target.closest('[data-tog]');
+  if(tg&&!e.target.closest('input')){if(Date.now()-lpAt<500)return;const a=tg.dataset.tog.split('|'),x=find(a[0],a[1]);const was=x.open;db.batches.concat(db.recipes).forEach(y=>{y.open=false});x.open=!was;save();R();return}
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const act=b.dataset.act,r=(b.dataset.r||'').split('|'),k=r[0],x=r[1]&&find(k,r[1]);
+  const before=new Set(db.batches.concat(db.recipes));
+  if((act==='del'||act==='delpart'||act==='dellog'||act==='bkrestore')&&!b.dataset.sure){b.dataset.sure=1;b.textContent=act==='dellog'?'Sure?':'Tap again to confirm';return}
+  if(act==='new'){const n=blank();if(k==='recipes')n.date='';db[k].unshift(n)}
+  else if(act==='split'){const n=Math.max(1,parseInt(b.closest('.item').querySelector('.n').value)||2);
+    x.secDate=today();x.tab='secondary';for(let i=0;i<n;i++)x.parts.push({id:uid(),name:'Part '+(i+1),ml:x.vol?Math.round(x.vol*1000/n):'',add:'',date:'',fg:'',notes:'',todos:[],steps:[]});genSec(x)}
+  else if(act==='addpart')x.parts.push({id:uid(),name:'Part '+(x.parts.length+1),ml:'',add:'',date:'',fg:'',notes:''});
+  else if(act==='delpart')x.parts=x.parts.filter(p=>p.id!==r[2]);
+  else if(act==='addlog')x.log.push({id:uid(),date:today(),text:''});
+  else if(act==='dellog')x.log=x.log.filter(l=>l.id!==r[3]);
+  else if(act==='approve'){const p=x.parts.find(p=>p.id===r[2]),c=clone(x);c.id=uid();c.name=(x.name||'Untitled')+' - '+(p.name||'part');c.date='';c.log=[];c.archived=false;c.open=true;c.parts=[Object.assign(clone(p),{id:uid(),date:'',rate:0,bottled:'',bottles:'',rd:[],todos:[],steps:partSteps(p,x)})];c.notes='';c.steps=stepsFrom(x);c.secDate='';c.ratings=p.rate?[{id:uid(),user:ME,stars:p.rate,note:p.taste||'',how:'made'}]:[];c.bottled='';c.bottles='';c.rd=[];c.todos=[];c.srcId='';c.src='Approved from batch "'+(x.name||'Untitled')+'"'+(x.date?', started '+fmt(x.date):'')+', secondary part "'+(p.name||'part')+'"';db.recipes.unshift(c);tab='recipes'}
+  else if(act==='addnote'){x._n=true}
+  else if(act==='bkshow'){const t=JSON.stringify(db);$('#bk').value=t;$('#bk').select();try{navigator.clipboard.writeText(t)}catch(e){};$('#bkmsg').textContent='Backup text ready. Copy it and keep it somewhere safe.';return}
+  else if(act==='bkrestore'){try{const d=JSON.parse($('#bk').value);if(!d.batches||!d.recipes)throw 0;db=d;save();location.reload()}catch(e){$('#bkmsg').textContent='That text is not a valid backup.';b.textContent='Restore from text';delete b.dataset.sure}return}
+  else if(act==='pstar'){const p=x.parts.find(p=>p.id===r[2]),n=+b.dataset.n;p.rate=p.rate===n?0:n}
+  else if(act==='rstar'){const n=+b.dataset.n;let m=x.ratings.find(q=>q.user===ME);if(!m){x.ratings.push({id:uid(),user:ME,stars:n,note:'',how:db.batches.some(q=>q.by===ME&&q.srcId===x.id)?'made':'tasted'})}else if(m.stars===n){x.ratings=x.ratings.filter(q=>q!==m)}else m.stars=n}
+  else if(act==='rhow'){const m=x.ratings.find(q=>q.user===ME);if(m)m.how=m.how==='made'?'tasted':'made'}
+  else if(act==='addtodo'){x.todos.push({id:uid(),text:'',date:'',done:false})}
+  else if(act==='tododone'){const t=x.todos.find(t=>t.id===r[3]);if(t){t.done=true;x.log.push({id:uid(),date:today(),text:'Done: '+(t.text||'reminder')})}}
+  else if(act==='deltodo'){x.todos=x.todos.filter(t=>t.id!==r[3])}
+  else if(act==='addstep'){x.steps=x.steps||[];x.steps.push({id:uid(),text:'',when:b.dataset.w||'primary',day:0})}
+  else if(act==='delstep'){x.steps=x.steps.filter(q=>q.id!==r[3])}
+  else if(act==='addptodo'){const p=x.parts.find(p=>p.id===r[2]);p.todos=p.todos||[];p.todos.push({id:uid(),text:'',date:'',done:false})}
+  else if(act==='ptododone'){const p=x.parts.find(p=>p.id===r[2]),t=p.todos.find(t=>t.id===r[4]);if(t){t.done=true;x.log.push({id:uid(),date:today(),text:'Done ('+(p.name||'part')+'): '+(t.text||'reminder')})}}
+  else if(act==='ptodel'){const p=x.parts.find(p=>p.id===r[2]);p.todos=p.todos.filter(t=>t.id!==r[4])}
+  else if(act==='addpstep'){const p=x.parts.find(p=>p.id===r[2]);p.steps=p.steps||[];p.steps.push({id:uid(),text:'',day:0})}
+  else if(act==='delpstep'){const p=x.parts.find(p=>p.id===r[2]);p.steps=p.steps.filter(q=>q.id!==r[4])}
+  else if(act==='addrd'){const o=r[2]?x.parts.find(p=>p.id===r[2]):x;o.rd=o.rd||[];o.rd.push({id:uid(),date:today(),sg:''})}
+  else if(act==='delrd'){const p=r.length>4?x.parts.find(p=>p.id===r[2]):null,o=p||x,rid=r[r.length-1];o.rd=(o.rd||[]).filter(q=>q.id!==rid);syncFg(o)}
+  else if(act==='back'){db.batches.concat(db.recipes).forEach(y=>{y.open=false})}
+  else if(act==='goto'){tab=x.archived?'archive':'batches';who='me';db.batches.concat(db.recipes).forEach(y=>{y.open=false});x.open=true;x.tab=b.dataset.t}
+  else if(act==='bottle'){const p=r[2]?x.parts.find(p=>p.id===r[2]):null,o=p||x;o.bottled=today();x.log.push({id:uid(),date:today(),text:'Bottled'+(p?' ('+(p.name||'part')+')':'')});x.tab=p?'secondary':'primary'}
+  else if(act==='unbottle'){const p=r[2]?x.parts.find(p=>p.id===r[2]):null,o=p||x;o.bottled='';o.bottles=''}
+  else if(act==='tab'){x.tab=b.dataset.t}
+  else if(act==='tosec'){x.secDate=today();x.tab='secondary';const n=x.parts.length,v=parseFloat(x.vol);if(v>0&&n)x.parts.forEach(p=>{if(!p.ml)p.ml=fmtNum(v*1000/n)});genSec(x)}
+  else if(act==='nextdone'){x.log.push({id:uid(),date:today(),text:'Done: '+(x.nextText||'next step')});x.next='';x.nextText=''}
+  else if(act==='copy'){const c=clone(x);c.id=uid();c.by=ME;c.archived=false;c.parts.forEach(p=>p.id=uid());db[k].unshift(c);who='me'}
+  else if(act==='archive'){x.archived=!x.archived;x.open=false}
+  else if(act==='del')db[k]=db[k].filter(y=>y.id!==x.id);
+  else if(act==='torecipe'){const c=clone(x);c.id=uid();c.date='';c.steps=stepsFrom(x);c.log=[];c.secDate='';c.ratings=[];c.bottled='';c.bottles='';c.rd=[];c.todos=[];c.src='Saved from batch "'+(x.name||'Untitled')+'"'+(x.date?', started '+fmt(x.date):'');c.archived=false;c.parts.forEach(p=>{p.steps=partSteps(p,x);p.todos=[];p.id=uid();p.date='';p.rate=0;p.bottled='';p.bottles='';p.rd=[]});db.recipes.unshift(c);tab='recipes'}
+  else if(act==='tobatch'){const c=clone(x);c.id=uid();c.date=today();c.src='Started from recipe "'+(x.name||'Untitled')+'"';c.fg='';c.secDate='';c.srcId=x.id;c.ratings=[];c.bottled='';c.bottles='';c.rd=[];const st=x.steps||[];c.todos=st.filter(q=>q.when!=='secondary').map(q=>({id:uid(),text:q.text,date:addDays(c.date,+q.day||0),done:false}));c.secSteps=st.filter(q=>q.when==='secondary').map(q=>Object.assign({},q,{id:uid()}));c.steps=[];c.parts.forEach(p=>{p.id=uid();p.fg='';p.rate=0;p.taste='';p.todos=[];p.bottled='';p.bottles='';p.rd=[]});c.by=ME;c.tab='primary';{const se=b.closest('.item').querySelector('.sz'),sz=se?parseFloat(se.value):0,v0=parseFloat(x.vol);
+    if(sz>0&&v0>0&&sz!==v0){const f=sz/v0;['honey','liq','add','nutr'].forEach(q=>c[q]=scaleText(c[q],f));c.parts.forEach(p=>{p.add=scaleText(p.add,f);if(parseFloat(p.ml))p.ml=fmtNum(parseFloat(p.ml)*f)});c.vol=String(sz);c.src+=', scaled from '+v0+' L to '+sz+' L'}else if(sz>0)c.vol=String(sz)}
+  db.batches.unshift(c);tab='batches'}
+  const added=db.batches.concat(db.recipes).filter(y=>!before.has(y));if(added.length){db.batches.concat(db.recipes).forEach(y=>{y.open=false});added[0].open=true}
+  save();R();
+});
+let lpT=null,lpOn=false,lpAt=0;
+const lpStart=e=>{const top=e.target.closest&&e.target.closest('.top');if(!top||e.target.closest('input'))return;clearTimeout(lpT);
+  lpT=setTimeout(()=>{const a=top.dataset.tog.split('|'),x=find(a[0],a[1]);if(!x||x.by!==ME)return;lpOn=true;x._rn=true;R();const i=document.querySelector('.item input.rn');if(i){i.focus();i.select()}},550)};
+const lpEnd=()=>{clearTimeout(lpT);if(lpOn){lpOn=false;lpAt=Date.now()}};
+['touchstart','mousedown'].forEach(t=>document.addEventListener(t,lpStart,{passive:true}));
+['touchend','touchmove','touchcancel','mouseup'].forEach(t=>document.addEventListener(t,lpEnd,{passive:true}));
+document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('.top'))e.preventDefault()});
+document.addEventListener('focusout',e=>{const t=e.target;if(t.classList&&t.classList.contains('rn')){const a=t.dataset.f.split('|'),x=find(a[0],a[1]);if(x&&x._rn){x._rn=false;setTimeout(R,0)}}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('rn'))e.target.blur()});
+let tx=0,ty=0,tOK=false;
+document.addEventListener('touchstart',e=>{const t=e.touches[0];tx=t.clientX;ty=t.clientY;tOK=!(e.target.closest&&e.target.closest('.tabs,nav,.fab,#set'))},{passive:true});
+document.addEventListener('touchend',e=>{if(!tOK)return;const t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;if(Math.abs(dx)<70||Math.abs(dy)>45)return;
+  const op=db.batches.concat(db.recipes).find(x=>x.open);
+  if(op){const k=db.batches.includes(op)?'batches':'recipes',tb=tabIds(op,k),n=tb.indexOf(curTabId(op,k,tb))+(dx<0?1:-1);if(n<0||n>=tb.length)return;op.tab=tb[n];save();R();return}
+  if(tab!=='batches'&&tab!=='recipes')return;
+  const order=['me'].concat([...new Set(db.batches.concat(db.recipes).map(x=>x.by))].filter(u=>u!==ME),['all']),n=order.indexOf(who)+(dx<0?1:-1);if(n<0||n>=order.length)return;who=order[n];collapseAll();R()},{passive:true});
+collapseAll();setTheme(theme);R();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+function openSet(first){$('#sh').textContent=first?'Welcome':'Settings';$('#sx').hidden=first;$('#sn').value=ME;try{$('#sl').value=localStorage.getItem('mead-sheet')||''}catch(e){}try{$('#sp').value=localStorage.getItem('mead-pass')||''}catch(e){}$('#set').hidden=false}
+$('#gear').onclick=()=>openSet(false);
+$('#ss').onclick=()=>{const v=$('#sn').value.trim();if(!v||/^(me|all|everyone)$/i.test(v)){$('#sn').focus();return}
+  [...db.batches,...db.recipes].forEach(x=>{if(x.by===ME)x.by=v;(x.ratings||[]).forEach(r=>{if(r.user===ME)r.user=v})});ME=v;
+  try{localStorage.setItem('mead-name',v);localStorage.setItem('mead-sheet',$('#sl').value.trim());localStorage.setItem('mead-pass',$('#sp').value.trim())}catch(e){}
+  $('#set').hidden=true;save();R()};
+if(!ME)openSet(true);
+const KINDS=['batches','recipes'];
+let wantTest=false,OS=null,pushId='',who2='';
+function push(id){if(!id)return;const ext='mead-'+ME.toLowerCase();
+  if(pushId){if(OS&&who2!==ext){who2=ext;OS.login(ext)}return}pushId=id;
+  const dir=location.pathname.replace(/[^/]*$/,'');window.OneSignalDeferred=window.OneSignalDeferred||[];
+  window.OneSignalDeferred.push(async o=>{await o.init({appId:id,serviceWorkerPath:dir.slice(1)+'sw.js',serviceWorkerParam:{scope:dir}});OS=o;who2=ext;await o.login(ext)});
+  const sc=document.createElement('script');sc.src='https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';sc.defer=true;sc.onerror=()=>{pushId=''};document.head.appendChild(sc)}
+const say=t=>{$('#pm').textContent=t};
+$('#pa').onclick=async()=>{if(!OS){say('Not ready. Save your sync link and passcode, wait for Synced, then try again. On iPhone, open from the home screen icon.');sync();return}
+  await OS.Notifications.requestPermission();say(OS.Notifications.permission?'Notifications are on.':'Not allowed. Check your phone settings.')};
+$('#pt').onclick=()=>{wantTest=true;say('Test requested. It should arrive within a minute.');sync()};
+let meta={},busy=false,again=false,qt=null;try{meta=JSON.parse(localStorage.getItem('mead-meta'))||{}}catch(e){}
+const hash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h};
+const pack=x=>JSON.stringify(x,(k,v)=>['open','tab','_rn','ratings'].includes(k)?undefined:v);
+function locals(){const m={};KINDS.forEach(k=>db[k].forEach(x=>{m[k+'|'+x.id]={user:x.by,data:pack(x)};(x.ratings||[]).forEach(r=>{m['rate|'+x.id+'|'+r.user]={user:r.user,data:JSON.stringify(r)}})}));return m}
+function stamp(){const L=locals(),now=Date.now();
+  for(const key in L){const l=L[key],h=hash(l.data),o=meta[key];if(l.user===ME&&(!o||o.del||o.h!==h))meta[key]={h,t:now,user:ME,mine:1,dirty:1}}
+  for(const key in meta){const o=meta[key];if(o.mine&&!o.del&&!L[key]&&o.user===ME)meta[key]={t:now,user:ME,mine:1,dirty:1,del:1}}}
+function merge(rows){rows.sort((a,b)=>(a.key.startsWith('rate|')?1:0)-(b.key.startsWith('rate|')?1:0));
+  rows.forEach(n=>{const o=meta[n.key],p=n.key.split('|'),rate=p[0]==='rate';
+    const have=rate?db.recipes.concat(db.batches).some(x=>x.id===p[1]&&(x.ratings||[]).some(r=>r.user===n.user)):KINDS.includes(p[0])&&db[p[0]].some(x=>x.id===p[1]);
+    if(o&&(n.t<o.t||(n.t===o.t&&(have||o.del))))return;
+    if(rate){const x=db.recipes.concat(db.batches).find(x=>x.id===p[1]);if(!x)return;x.ratings=(x.ratings||[]).filter(r=>r.user!==n.user);if(!n.del)x.ratings.push(JSON.parse(n.data))}
+    else{const list=db[p[0]],i=list.findIndex(x=>x.id===p[1]);
+      if(n.del){if(i>=0)list.splice(i,1)}
+      else{const x=JSON.parse(n.data),old=list[i];x.ratings=old?old.ratings:[];x.open=old?old.open:false;if(old)x.tab=old.tab;if(i>=0)list[i]=x;else list.push(x)}}
+    meta[n.key]={h:n.del?0:hash(n.data),t:n.t,user:n.user,mine:n.user===ME?1:0,del:n.del?1:0}})}
+const status=t=>{const e=$('#st');if(e)e.textContent=t};
+async function sync(){let url='';try{url=localStorage.getItem('mead-sheet')||''}catch(e){}
+  if(!url||!ME){status('');return}
+  if(busy){again=true;return}
+  if(navigator.onLine===false){status('Offline');return}
+  busy=true;status('Syncing\u2026');
+  try{stamp();const rows=Object.entries(meta).filter(([k,o])=>o.dirty).map(([key,o])=>({key,user:o.user,t:o.t,del:!!o.del,data:o.del?'':(locals()[key]||{}).data}));
+    const res=await fetch(url,{method:'POST',body:JSON.stringify({pass:localStorage.getItem('mead-pass')||'',app:location.origin+location.pathname,test:wantTest?ME:'',rows})});const j=await res.json();if(!j.rows)throw j.error;wantTest=false;push(j.appId);
+    stamp();rows.forEach(r=>{const o=meta[r.key];if(o&&o.t===r.t)delete o.dirty});merge(j.rows);
+    localStorage.setItem('mead-meta',JSON.stringify(meta));localStorage.setItem('mead-log',JSON.stringify(db));
+    if(!/INPUT|TEXTAREA/.test(document.activeElement.tagName))R();
+    status('Synced '+new Date().toTimeString().slice(0,5))}
+  catch(e){status(e==='passcode'?'Wrong passcode':'Not synced')}
+  busy=false;if(again){again=false;sync()}}
+window.queueSync=()=>{stamp();try{localStorage.setItem('mead-meta',JSON.stringify(meta))}catch(e){}clearTimeout(qt);qt=setTimeout(sync,2000)};
+window.addEventListener('online',sync);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+sync();
+</script>
+</body>
+</html>
