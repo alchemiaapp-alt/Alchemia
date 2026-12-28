@@ -17,7 +17,7 @@
 :root[data-theme="slate"]{--bg:#12161c;--ink:#e6e9ee;--muted:#7f8896;--line:#232a34;--accent:#f0b04a;--on:#12161c;--sf:#181d25}
 *{box-sizing:border-box}
 body{margin:0 auto;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:560px;padding:12px 18px 110px}
-header{display:flex;justify-content:space-between;align-items:center;margin:4px 0 14px}
+header{display:flex;justify-content:flex-end;gap:8px;align-items:center;margin:4px 0 14px}
 h1{font-size:22px;font-weight:600;letter-spacing:.3px;margin:0}
 .dot{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);margin:0 0 0 8px;padding:0}.dot.on{border-color:var(--ink)}
 .bar{display:flex;align-items:center;gap:14px;margin-bottom:6px}.bar .sy{margin-left:auto}
@@ -103,7 +103,7 @@ nav button{position:relative;white-space:nowrap}.bdg{position:absolute;top:7px;r
 nav button{padding:21px 2px 13px}.bdg{top:3px;right:8px}
 .lg{flex-wrap:wrap}.lg .bi{min-width:130px}.lg .lnk{white-space:nowrap}
 .rr2{flex-wrap:nowrap;gap:10px}.rr2 .bi{min-width:0}.rr2 .dw{width:150px;flex:none}.rr2 .bi[data-f$="|sg"]{flex:1;border-bottom:1px solid var(--line)}
-#gear{background:none;border:0;color:var(--muted);font-size:24px;padding:4px 8px}
+#gear,#mb{background:none;border:0;color:var(--muted);font-size:24px;padding:4px 8px}
 #set{position:fixed;inset:0;z-index:50;background:var(--bg);padding:calc(24px + env(safe-area-inset-top,0px)) 18px;overflow:auto}
 #set[hidden]{display:none}#set>div{max-width:524px;margin:auto}#set h2{font-size:20px}
 #set label{display:block;margin:14px 0;color:var(--muted);font-size:14px}
@@ -113,9 +113,9 @@ nav button{padding:21px 2px 13px}.bdg{top:3px;right:8px}
 </style>
 </head>
 <body>
-<header><h1>Alchemia</h1><span id="st" style="margin-left:auto;font-size:12px;color:var(--muted)"></span><button id="gear" aria-label="Settings">⚙</button></header>
+<header><div id="hl" style="display:flex;align-items:center"></div><span id="st" style="margin-left:auto;font-size:12px;color:var(--muted)"></span><button id="gear" aria-label="Settings">⚙</button><button id="mb" aria-label="Options" hidden>⋮</button></header>
 <div id="app"></div>
-<div id="set" hidden><div><h2 id="sh"></h2><label>Your name<input id="sn" autocapitalize="words" autocomplete="off"></label><label>Sync link (from your Google Sheet)<input id="sl" type="url" autocomplete="off"></label><label>Passcode<input id="sp" type="password" autocomplete="off"></label><div id="sx"><button class="ok" id="pa">Allow notifications</button> <button class="ok" id="pt">Send test</button><p id="pm" style="font-size:13px;color:var(--muted)"></p>Theme<div id="dots"></div></div><button class="ok" id="ss">Save</button></div></div>
+<div id="set" hidden><div><h2 id="sh"></h2><label>Your name<input id="sn" autocapitalize="words" autocomplete="off"></label><label>Sync link (from your Google Sheet)<input id="sl" type="url" autocomplete="off"></label><label>Passcode<input id="sp" type="password" autocomplete="off"></label><div id="sx"><button class="ok" id="pa">Allow notifications</button> <button class="ok" id="pt">Send test</button><p id="pm" style="font-size:13px;color:var(--muted)"></p>Theme<div id="dots"></div></div><button class="ok" id="ss">Save</button><p style="font-size:12px;color:var(--muted)">Version 9</p></div></div>
 <nav><button data-tab="batches">Batches</button><button data-tab="recipes">Recipes</button><button data-tab="reminders">Reminders</button><button data-tab="bottles">Bottles</button></nav>
 <script>
 const $=s=>document.querySelector(s), uid=()=>Math.random().toString(36).slice(2,9), today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
@@ -247,7 +247,7 @@ function card(x,k){
     h+=(others.length?others.map(q=>`<div class="rr"><strong>${esc(q.user)}</strong> ${'\u2605'.repeat(q.stars)}<span class="small">${q.how==='made'?'made it':'tasted'}${q.note?' \u00b7 '+esc(q.note):''}</span></div>`).join(''):'<div class="small" style="margin-top:8px">No ratings from others yet.</div>')
      +`<div class="keep"><div class="f"><span>Your rating</span><div>${stars(m?m.stars:0,'rstar',r)}</div></div>`+(m?lab('Your comment',bi(r+'|@rt|'+m.id+'|note',m.note,'What did you think?'))+lnk('rhow',r,m.how==='made'?'Made it myself (tap to change)':'Only tasted (tap to change)'):'')+'</div>';
   }
-  h+='<div class="ft">'+(B?btn('torecipe',r,'Save as recipe')+btn('archive',r,x.archived?'Restore':'Archive',isBot&&!x.archived?'fill':''):`<div class="sp keep" style="width:100%;margin:8px 0 0"><span>Start a batch of</span><input class="sz" type="number" step="any" inputmode="decimal" value="${esc(x.vol)}"><span>L</span>${btn('tobatch',r,'Start batch','fill')}</div>`)+(!mine?btn('copy',r,'Copy to mine','fill'):'')+btn('del',r,'Delete','danger solid')+'</div></div></div>';
+  h+='<div class="ft">'+(B?btn('torecipe',r,'Save as recipe')+btn('archive',r,x.archived?'Restore':'Archive',isBot&&!x.archived?'fill':''):`<div class="sp keep" style="width:100%;margin:8px 0 0"><span>Start a batch of</span><input class="sz" type="number" step="any" inputmode="decimal" value="${esc(x.vol)}"><span>L</span>${btn('tobatch',r,'Start batch','fill')}</div>`)+(!mine?btn('copy',r,'Copy to mine','fill'):'')+'</div></div></div>';
   return h;
 }
 function tools(){return `<div class="card"><h2>Alcohol content</h2>`+row(`<label>Starting gravity<input id="og" type="number" ${gr} placeholder="1.100"></label>`,`<label>Final gravity<input id="fg" type="number" ${gr} placeholder="1.010"></label>`)+`<div class="result" id="abv-out"><span class="small">Enter both readings.</span></div></div>
@@ -288,13 +288,13 @@ function R(){
   else if(tab==='reminders')h=remTab();
   else if(tab==='bottles')h=botTab();
   else{const k=tab==='recipes'?'recipes':'batches',ar=tab==='archive',list=db[k].filter(x=>(ar?x.archived:(k==='recipes'||!x.archived))&&shown(x)).sort((a,b)=>k==='batches'?String(a.date||'9999').localeCompare(String(b.date||'9999')):0);
-    if(list.some(x=>x.open)){h='<button class="lnk back" data-act="back" data-r="">\u2039 Back</button>'+card(list.find(x=>x.open),k)}else{h='<div class="bar">'+(ar?'<button class="lnk" data-go="batches">\u2039 Batches</button>':['me'].concat([...new Set(db.batches.concat(db.recipes).map(x=>x.by))].filter(u=>u!==ME),['all']).map(w=>`<button class="flt${who===w?' on':''}" data-who="${esc(w)}">${w==='all'?'Everyone':w==='me'?'Me':esc(w)}</button>`).join(''))+'</div>'
+    if(list.some(x=>x.open)){h=card(list.find(x=>x.open),k)}else{h='<div class="bar">'+(ar?'':['me'].concat([...new Set(db.batches.concat(db.recipes).map(x=>x.by))].filter(u=>u!==ME),['all']).map(w=>`<button class="flt${who===w?' on':''}" data-who="${esc(w)}">${w==='all'?'Everyone':w==='me'?'Me':esc(w)}</button>`).join(''))+'</div>'
       +(list.map(x=>card(x,k)).join('')||`<p class="small">${ar?'Nothing archived.':'Nothing here yet. Tap + to start.'}</p>`);
     if(k==='batches'&&!ar){const n=db.batches.filter(x=>x.archived&&shown(x)).length;if(n)h+=`<button class="lnk arc" data-go="archive">Archived (${n})</button>`}
     if(!ar)h+=`<button class="fab" data-act="new" data-r="${k}" aria-label="New">+</button>`}}
   $('#app').innerHTML=h;if(tab==='tools')bindTools();updAbv();
   document.querySelectorAll('.item[data-mine="0"]').forEach(c=>{c.querySelectorAll('input,textarea').forEach(i=>{if(!i.closest('.keep'))i.disabled=true});c.querySelectorAll('button[data-act]').forEach(b=>{if(b.dataset.act!=='copy'&&!b.closest('.keep'))b.remove()})});
-  const oid=(db.batches.concat(db.recipes).find(x=>x.open)||{}).id;if(oid!==R._o){R._o=oid;window.scrollTo(0,0)}
+  header();navSync();hints();const oid=(db.batches.concat(db.recipes).find(x=>x.open)||{}).id;if(oid!==R._o){R._o=oid;window.scrollTo(0,0)}
 }
 const UN=new Set(['g','kg','mg','ml','l','tsp','tbsp','oz','lb','lbs','cl','dl']),SM=new Set(['and','of','with','the','a','an','in','on','for','to','or','at','by']);
 function fmtNum(n){return String(n<10?Math.round(n*100)/100:n<100?Math.round(n*10)/10:Math.round(n))}
@@ -323,7 +323,7 @@ document.addEventListener('click',e=>{
   const wb=e.target.closest('[data-who]');if(wb){who=wb.dataset.who;collapseAll();R();return}
   const nb=e.target.closest('nav button');if(nb){tab=nb.dataset.tab;collapseAll();R();return}
   const tg=e.target.closest('[data-tog]');
-  if(tg&&!e.target.closest('input')){if(Date.now()-lpAt<500)return;const a=tg.dataset.tog.split('|'),x=find(a[0],a[1]);const was=x.open;db.batches.concat(db.recipes).forEach(y=>{y.open=false});x.open=!was;save();R();return}
+  if(tg&&!e.target.closest('input')){if(Date.now()-lpAt<500)return;const a=tg.dataset.tog.split('|'),x=find(a[0],a[1]);const was=x.open;db.batches.concat(db.recipes).forEach(y=>{y.open=false});x.open=!was;delete x.tab;save();R();return}
   const b=e.target.closest('[data-act]');if(!b)return;
   const act=b.dataset.act,r=(b.dataset.r||'').split('|'),k=r[0],x=r[1]&&find(k,r[1]);
   const before=new Set(db.batches.concat(db.recipes));
@@ -373,7 +373,7 @@ document.addEventListener('click',e=>{
 });
 let lpT=null,lpOn=false,lpAt=0;
 const lpStart=e=>{const top=e.target.closest&&e.target.closest('.top');if(!top||e.target.closest('input'))return;clearTimeout(lpT);
-  lpT=setTimeout(()=>{const a=top.dataset.tog.split('|'),x=find(a[0],a[1]);if(!x||x.by!==ME)return;lpOn=true;x._rn=true;R();const i=document.querySelector('.item input.rn');if(i){i.focus();i.select()}},550)};
+  lpT=setTimeout(()=>{const a=top.dataset.tog.split('|'),x=find(a[0],a[1]);if(!x||x.by!==ME)return;lpOn=true;openMenu(top.dataset.tog)},550)};
 const lpEnd=()=>{clearTimeout(lpT);if(lpOn){lpOn=false;lpAt=Date.now()}};
 ['touchstart','mousedown'].forEach(t=>document.addEventListener(t,lpStart,{passive:true}));
 ['touchend','touchmove','touchcancel','mouseup'].forEach(t=>document.addEventListener(t,lpEnd,{passive:true}));
@@ -381,15 +381,45 @@ document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closes
 document.addEventListener('focusout',e=>{const t=e.target;if(t.classList&&t.classList.contains('rn')){const a=t.dataset.f.split('|'),x=find(a[0],a[1]);if(x&&x._rn){x._rn=false;setTimeout(R,0)}}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('rn'))e.target.blur()});
 let tx=0,ty=0,tOK=false;
-document.addEventListener('touchstart',e=>{const t=e.touches[0];tx=t.clientX;ty=t.clientY;tOK=!(e.target.closest&&e.target.closest('.tabs,nav,.fab,#set'))},{passive:true});
+document.addEventListener('touchstart',e=>{const t=e.touches[0];tx=t.clientX;ty=t.clientY;tOK=!(e.target.closest&&e.target.closest('.tabs,nav,.fab,#set,#menu'))},{passive:true});
 document.addEventListener('touchend',e=>{if(!tOK)return;const t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;if(Math.abs(dx)<70||Math.abs(dy)>45)return;
   const op=db.batches.concat(db.recipes).find(x=>x.open);
   if(op){const k=db.batches.includes(op)?'batches':'recipes',tb=tabIds(op,k),n=tb.indexOf(curTabId(op,k,tb))+(dx<0?1:-1);if(n<0||n>=tb.length)return;op.tab=tb[n];save();R();return}
   if(tab!=='batches'&&tab!=='recipes')return;
   const order=['me'].concat([...new Set(db.batches.concat(db.recipes).map(x=>x.by))].filter(u=>u!==ME),['all']),n=order.indexOf(who)+(dx<0?1:-1);if(n<0||n>=order.length)return;who=order[n];collapseAll();R()},{passive:true});
+var hd=(history.state&&history.state.d)||0,skip=false,menuRef='';
+const menu=document.createElement('div');menu.id='menu';menu.hidden=true;
+menu.style.cssText='position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);align-items:flex-end';document.body.appendChild(menu);
+const toast=document.createElement('div');toast.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#222;color:#fff;padding:6px 14px;border-radius:20px;font-size:13px;z-index:60;pointer-events:none';toast.hidden=true;document.body.appendChild(toast);
+let tt;
+function openMenu(ref){const a=ref.split('|'),x=find(a[0],a[1]);if(!x||x.by!==ME)return;menuRef=ref;
+  const b=(m,t,c)=>`<button data-m="${m}" style="display:block;width:100%;padding:16px;border:0;background:none;text-align:left;font-size:17px;color:${c||'inherit'}">${t}</button>`,col=getComputedStyle(document.body);
+  menu.innerHTML=`<div style="width:100%;background:${col.backgroundColor};color:${col.color};border-radius:16px 16px 0 0;padding:8px 8px 20px"><div style="padding:10px 16px;opacity:.6">${esc(x.name||'Untitled')}</div>`+b('rename','Rename')+(a[0]==='batches'?b('archive',x.archived?'Restore':'Archive'):'')+b('del','Delete','#e5484d')+'</div>';
+  menu.hidden=false;menu.style.display='flex';navSync()}
+function closeMenu(){menu.hidden=true;menu.style.display='none'}
+menu.onclick=e=>{e.stopPropagation();if(Date.now()-lpAt<500)return;const b=e.target.closest('[data-m]');if(!b){if(e.target===menu){closeMenu();navSync()}return}
+  const m=b.dataset.m,a=menuRef.split('|'),x=find(a[0],a[1]);
+  if(m==='del'&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete';return}
+  closeMenu();if(x){if(m==='del')db[a[0]]=db[a[0]].filter(y=>y!==x);else if(m==='archive'){x.archived=!x.archived;x.open=false}else x._rn=true;save()}
+  R();if(m==='rename'){const i=document.querySelector('.item input.rn');if(i){i.focus();i.select()}}};
+closeMenu();
+function depth(){return(tab!=='batches'?1:0)+(db.batches.concat(db.recipes).some(x=>x.open)?1:0)+(!$('#set').hidden&&ME?1:0)+(typeof menu!=='undefined'&&!menu.hidden?1:0)}
+function navSync(){if(skip)return;const n=depth();if(n>hd){while(hd<n)history.pushState({d:++hd},'')}else if(n<hd){skip=true;history.go(n-hd);hd=n}}
+window.addEventListener('popstate',e=>{hd=(e.state&&e.state.d)||0;if(skip){skip=false;navSync();return}
+  if(!menu.hidden)closeMenu();else if(!$('#set').hidden&&ME)$('#set').hidden=true;else if(db.batches.concat(db.recipes).some(x=>x.open))collapseAll();else tab='batches';R()});
+document.addEventListener('click',e=>{const m=e.target.closest('[data-menu]');if(m){e.stopPropagation();openMenu(m.dataset.menu)}},true);
+function header(){const o=db.batches.concat(db.recipes).find(x=>x.open),ar=tab==='archive',T={batches:'Batches',recipes:'Recipes',reminders:'Reminders',bottles:'Bottles',archive:'Archived',tools:'Tools'};
+  const back=(attr,t)=>`<button ${attr} style="border:0;background:none;color:inherit;font:inherit;font-size:19px;font-weight:600;padding:6px 8px 6px 0">\u2190 ${t}</button>`;
+  $('#hl').innerHTML=o?back('data-act="back" data-r=""',T[tab]):ar?back('data-go="batches"','Archived'):`<h1>${T[tab]||''}</h1>`;
+  const m=$('#mb'),mine=o&&o.by===ME;m.hidden=!mine;$('#gear').hidden=!!mine;if(mine)m.dataset.menu=(db.batches.includes(o)?'batches':'recipes')+'|'+o.id}
+function fields(el){const s=el.closest('#set'),sc=s||el.closest('.bd');return sc?[...sc.querySelectorAll(s?'input':'input[data-f],textarea[data-f]')].filter(i=>!i.disabled&&!i.classList.contains('dpk')&&i.getClientRects().length):[]}
+function nextField(el){const L=fields(el),i=L.indexOf(el);return i<0?null:L[i+1]}
+function hints(){document.querySelectorAll('#app input,#set input').forEach(i=>i.setAttribute('enterkeyhint',nextField(i)?'next':'done'))}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&!e.target.classList.contains('rn')){e.preventDefault();const n=nextField(e.target);n?n.focus():e.target.blur()}});
+document.addEventListener('change',e=>{if(!e.target.dataset.f)return;toast.textContent='Saved \u2713';toast.hidden=false;clearTimeout(tt);tt=setTimeout(()=>toast.hidden=true,1200)});
 collapseAll();setTheme(theme);R();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-function openSet(first){$('#sh').textContent=first?'Welcome':'Settings';$('#sx').hidden=first;$('#sn').value=ME;try{$('#sl').value=localStorage.getItem('mead-sheet')||''}catch(e){}try{$('#sp').value=localStorage.getItem('mead-pass')||''}catch(e){}$('#set').hidden=false}
+function openSet(first){$('#sh').textContent=first?'Welcome':'Settings';$('#sx').hidden=first;$('#sn').value=ME;try{$('#sl').value=localStorage.getItem('mead-sheet')||''}catch(e){}try{$('#sp').value=localStorage.getItem('mead-pass')||''}catch(e){}$('#set').hidden=false;navSync();hints()}
 $('#gear').onclick=()=>openSet(false);
 $('#ss').onclick=()=>{const v=$('#sn').value.trim();if(!v||/^(me|all|everyone)$/i.test(v)){$('#sn').focus();return}
   [...db.batches,...db.recipes].forEach(x=>{if(x.by===ME)x.by=v;(x.ratings||[]).forEach(r=>{if(r.user===ME)r.user=v})});ME=v;
