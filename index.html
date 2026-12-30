@@ -121,7 +121,7 @@ textarea.cm,textarea.ml{resize:none;overflow:hidden;line-height:1.4}
 <body>
 <header><div id="hl" style="display:flex;align-items:center"></div><span id="st" style="margin-left:auto;font-size:12px;color:var(--muted)"></span><button id="gear" aria-label="Settings">⚙</button><button id="mb" aria-label="Options" hidden>⋮</button></header>
 <div id="app"></div>
-<div id="set" hidden><div><h2 id="sh"></h2><label>Your name<input id="sn" autocapitalize="words" autocomplete="off"></label><label>Sync link (from your Google Sheet)<input id="sl" type="url" autocomplete="off"></label><label>Passcode<input id="sp" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" style="-webkit-text-security:disc"></label><div id="sx"><button class="ok" id="pa">Allow notifications</button> <button class="ok" id="pt">Send test</button><p id="pm" style="font-size:13px;color:var(--muted)"></p>Theme<div id="dots"></div></div><button class="ok" id="ss">Save</button><p style="font-size:12px;color:var(--muted)">Version 24</p><p id="se" style="font-size:12px;color:var(--muted)"></p></div></div>
+<div id="set" hidden><div><h2 id="sh"></h2><label>Your name<input id="sn" autocapitalize="words" autocomplete="off"></label><label>Sync link (from your Google Sheet)<input id="sl" type="url" autocomplete="off"></label><label>Passcode<input id="sp" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" style="-webkit-text-security:disc"></label><div id="sx"><button class="ok" id="pa">Allow notifications</button> <button class="ok" id="pt">Send test</button><p id="pm" style="font-size:13px;color:var(--muted)"></p>Theme<div id="dots"></div></div><button class="ok" id="ss">Save</button><p style="font-size:12px;color:var(--muted)">Version 25</p><p id="se" style="font-size:12px;color:var(--muted)"></p></div></div>
 <nav><button data-tab="batches">Batches</button><button data-tab="recipes">Recipes</button><button data-tab="reminders">Reminders</button><button data-tab="bottles">Bottles</button></nav>
 <script>
 const $=s=>document.querySelector(s), uid=()=>Math.random().toString(36).slice(2,9), today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
@@ -288,7 +288,8 @@ function remCount(){return remItems().filter(i=>i.t.date&&dayDiff(i.t.date,today
 function remTab(){const L=remItems();if(!L.length)return'<p class="small">No reminders. Add them inside a batch.</p>';const dd=i=>dayDiff(i.t.date,today());
   const G=[['Overdue',i=>i.t.date&&dd(i)<0],['Today',i=>i.t.date&&dd(i)===0],['Next 7 days',i=>i.t.date&&dd(i)>0&&dd(i)<=7],['Later',i=>i.t.date&&dd(i)>7],['No date',i=>!i.t.date]];let h='';
   G.forEach(g=>{const f=L.filter(g[1]);if(!f.length)return;h+='<div class="sec">'+g[0]+'</div>'+f.map(i=>`<div class="rm"><div class="rmm" data-act="goto" data-r="batches|${i.x.id}" data-t="${i.go}"><div class="rt">${esc(i.t.text||'Reminder')}</div><div class="small">${esc(i.x.name||'Untitled')}${i.part?' \u00b7 '+esc(i.part):''}${i.t.date?' \u00b7 '+fmtD(i.t.date):''}</div></div>${lnk(i.act,i.ref,'\u2713 Done')}</div>`).join('')});return h}
-function R(){
+function prune(){let cut=false;['batches','recipes'].forEach(k=>{const keep=db[k].filter(x=>!(x._new&&!x.open&&isEmpty(x)));if(keep.length<db[k].length){db[k]=keep;cut=true}});if(cut)save()}
+function R(){prune();
   const rb=document.querySelector('nav [data-tab="reminders"]');if(rb){const n=remCount();rb.innerHTML='Reminders'+(n?`<span class="bdg">${n}</span>`:'')}
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===(tab==='archive'?'batches':tab)));
   let h='';
@@ -336,7 +337,7 @@ document.addEventListener('click',e=>{
   const act=b.dataset.act,r=(b.dataset.r||'').split('|'),k=r[0],x=r[1]&&find(k,r[1]);
   const before=new Set(db.batches.concat(db.recipes));
   if((act==='del'||act==='delpart'||act==='dellog'||act==='bkrestore')&&!b.dataset.sure&&!(act==='delpart'&&isEmpty(x.parts.find(p=>p.id===r[2])))&&!(act==='dellog'&&!(x.log.find(l=>l.id===r[3])||{}).text)){b.dataset.sure=1;b.textContent=act==='dellog'?'Sure?':'Tap again to confirm';return}
-  if(act==='new'){const n=blank();if(k==='recipes')n.date='';n._rn=true;newId=n.id;db[k].unshift(n)}
+  if(act==='new'){const n=blank();if(k==='recipes')n.date='';n._rn=true;n._new=true;newId=n.id;db[k].unshift(n)}
   else if(act==='split'){const n=Math.max(1,parseInt(b.closest('.item').querySelector('.n').value)||2);
     x.secDate=today();x.tab='secondary';for(let i=0;i<n;i++)x.parts.push({id:uid(),name:'Part '+(i+1),ml:x.vol?Math.round(x.vol*1000/n):'',add:'',date:'',fg:'',notes:'',todos:[],steps:[]});genSec(x)}
   else if(act==='addpart')x.parts.push({id:uid(),name:'Part '+(x.parts.length+1),ml:'',add:'',date:'',fg:'',notes:''});
