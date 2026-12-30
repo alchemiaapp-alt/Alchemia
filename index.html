@@ -121,7 +121,7 @@ textarea.cm,textarea.ml{resize:none;overflow:hidden;line-height:1.4}
 <body>
 <header><div id="hl" style="display:flex;align-items:center"></div><span id="st" style="margin-left:auto;font-size:12px;color:var(--muted)"></span><button id="gear" aria-label="Settings">⚙</button><button id="mb" aria-label="Options" hidden>⋮</button></header>
 <div id="app"></div>
-<div id="set" hidden><div><h2 id="sh"></h2><label>Your name<input id="sn" autocapitalize="words" autocomplete="off"></label><label>Sync link (from your Google Sheet)<input id="sl" type="url" autocomplete="off"></label><label>Passcode<input id="sp" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" style="-webkit-text-security:disc"></label><div id="sx"><button class="ok" id="pa">Allow notifications</button> <button class="ok" id="pt">Send test</button><p id="pm" style="font-size:13px;color:var(--muted)"></p>Theme<div id="dots"></div></div><button class="ok" id="ss">Save</button><p style="font-size:12px;color:var(--muted)">Version 23</p><p id="se" style="font-size:12px;color:var(--muted)"></p></div></div>
+<div id="set" hidden><div><h2 id="sh"></h2><label>Your name<input id="sn" autocapitalize="words" autocomplete="off"></label><label>Sync link (from your Google Sheet)<input id="sl" type="url" autocomplete="off"></label><label>Passcode<input id="sp" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" style="-webkit-text-security:disc"></label><div id="sx"><button class="ok" id="pa">Allow notifications</button> <button class="ok" id="pt">Send test</button><p id="pm" style="font-size:13px;color:var(--muted)"></p>Theme<div id="dots"></div></div><button class="ok" id="ss">Save</button><p style="font-size:12px;color:var(--muted)">Version 24</p><p id="se" style="font-size:12px;color:var(--muted)"></p></div></div>
 <nav><button data-tab="batches">Batches</button><button data-tab="recipes">Recipes</button><button data-tab="reminders">Reminders</button><button data-tab="bottles">Bottles</button></nav>
 <script>
 const $=s=>document.querySelector(s), uid=()=>Math.random().toString(36).slice(2,9), today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
@@ -197,7 +197,8 @@ function card(x,k){
   const sec=B?!!x.secDate:np>0;
   const isBot=B&&((sec&&np>0)?x.parts.every(p=>p.bottled):!!x.bottled);
   const stage=B?(isBot?'Bottled':sec?'Secondary':'Primary'):(np?'Primary + secondary':'Primary only');
-  const dd=B?(isBot?'':sec?days(x.secDate):days(x.date)):'';
+  const planned=B&&!sec&&!isBot&&!x.date;
+  const dd=B?(isBot?'':planned?'Planned':sec?days(x.secDate):days(x.date)):'';
   const rt0=x.ratings||[],avg=rt0.length?rt0.reduce((a,q)=>a+q.stars,0)/rt0.length:0;
   const sc=(x.steps||[]).length+x.parts.reduce((a,p)=>a+(p.steps||[]).length,0);
   const sub=[stage,dd,!B&&np&&np+(np>1?' parts':' part'),!B&&sc&&sc+(sc>1?' steps':' step'),!B&&avg&&'\u2605 '+avg.toFixed(1)+' ('+rt0.length+')'].filter(Boolean).join('  \u00b7  ');
@@ -254,7 +255,7 @@ function card(x,k){
     h+=(others.length?others.map(q=>`<div class="rr"><strong>${esc(q.user)}</strong> ${'\u2605'.repeat(q.stars)}<span class="small">${q.how==='made'?'made it':'tasted'}${q.note?' \u00b7 '+esc(q.note):''}</span></div>`).join(''):'<div class="small" style="margin-top:8px">No ratings from others yet.</div>')
      +`<div class="keep"><div class="f"><span>Your rating</span><div>${stars(m?m.stars:0,'rstar',r)}</div></div>`+(m?lab('Your comment',bi(r+'|@rt|'+m.id+'|note',m.note,'What did you think?'))+lnk('rhow',r,m.how==='made'?'Made it myself (tap to change)':'Only tasted (tap to change)'):'')+'</div>';
   }
-  h+='<div class="ft">'+(B?btn('torecipe',r,'Save as recipe'):`<div class="sp keep" style="width:100%;margin:8px 0 0"><span>Start a batch of</span><input class="sz" type="number" step="any" inputmode="decimal" value="${esc(x.vol)}"><span>L</span>${btn('tobatch',r,'Start batch','fill')}</div>`)+(!mine?btn('copy',r,'Copy to mine','fill'):'')+'</div></div></div>';
+  h+='<div class="ft">'+(B?(x.by===ME&&!x.parts.some(q=>q.bottled)&&!x.secDate&&!x.bottled?(x.date?btn('plan',r,'Mark as planned'):btn('startnow',r,'Start today','fill')):'')+btn('torecipe',r,'Save as recipe'):`<div class="sp keep" style="width:100%;margin:8px 0 0"><span>Start a batch of</span><input class="sz" type="number" step="any" inputmode="decimal" value="${esc(x.vol)}"><span>L</span>${btn('tobatch',r,'Start batch','fill')}</div>`)+(!mine?btn('copy',r,'Copy to mine','fill'):'')+'</div></div></div>';
   return h;
 }
 function tools(){return `<div class="card"><h2>Alcohol content</h2>`+row(`<label>Starting gravity<input id="og" type="number" ${gr} placeholder="1.100"></label>`,`<label>Final gravity<input id="fg" type="number" ${gr} placeholder="1.010"></label>`)+`<div class="result" id="abv-out"><span class="small">Enter both readings.</span></div></div>
@@ -326,7 +327,7 @@ document.addEventListener('change',e=>{
 document.addEventListener('click',e=>{
   const th=e.target.closest('[data-th]');if(th){setTheme(th.dataset.th);return}
   const go=e.target.closest('[data-go]');if(go){tab=go.dataset.go;collapseAll();R();return}
-  const cb=e.target.closest('[data-cal]');if(cb){const w=cb.closest('.dw'),pk=w.querySelector('.dpk'),t=w.querySelector('input[data-date]');if(t.disabled)return;const iso=parseD(t.value);if(iso)pk.value=iso;try{pk.showPicker()}catch(_){pk.click()}return}
+  const cb=e.target.closest('[data-cal]');if(cb){const w=cb.closest('.dw'),pk=w.querySelector('.dpk'),t=w.querySelector('input[data-date]');if(t.disabled)return;const iso=parseD(t.value);if(iso)pk.value=iso;gpRef=t.dataset.f;gp.value=iso||'';try{gp.showPicker()}catch(_){gp.click()}return}
   const wb=e.target.closest('[data-who]');if(wb){who=wb.dataset.who;collapseAll();R();return}
   const nb=e.target.closest('nav button');if(nb){tab=nb.dataset.tab;collapseAll();R();return}
   const tg=e.target.closest('[data-tog]');
@@ -334,7 +335,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   const act=b.dataset.act,r=(b.dataset.r||'').split('|'),k=r[0],x=r[1]&&find(k,r[1]);
   const before=new Set(db.batches.concat(db.recipes));
-  if((act==='del'||act==='delpart'||act==='dellog'||act==='bkrestore')&&!b.dataset.sure){b.dataset.sure=1;b.textContent=act==='dellog'?'Sure?':'Tap again to confirm';return}
+  if((act==='del'||act==='delpart'||act==='dellog'||act==='bkrestore')&&!b.dataset.sure&&!(act==='delpart'&&isEmpty(x.parts.find(p=>p.id===r[2])))&&!(act==='dellog'&&!(x.log.find(l=>l.id===r[3])||{}).text)){b.dataset.sure=1;b.textContent=act==='dellog'?'Sure?':'Tap again to confirm';return}
   if(act==='new'){const n=blank();if(k==='recipes')n.date='';n._rn=true;newId=n.id;db[k].unshift(n)}
   else if(act==='split'){const n=Math.max(1,parseInt(b.closest('.item').querySelector('.n').value)||2);
     x.secDate=today();x.tab='secondary';for(let i=0;i<n;i++)x.parts.push({id:uid(),name:'Part '+(i+1),ml:x.vol?Math.round(x.vol*1000/n):'',add:'',date:'',fg:'',notes:'',todos:[],steps:[]});genSec(x)}
@@ -371,6 +372,8 @@ document.addEventListener('click',e=>{
   else if(act==='copy'){const c=clone(x);c.id=uid();c.by=ME;c.archived=false;c.parts.forEach(p=>p.id=uid());db[k].unshift(c);who='me'}
   else if(act==='archive'){x.archived=!x.archived;x.open=false}
   else if(act==='del')db[k]=db[k].filter(y=>y.id!==x.id);
+  else if(act==='plan'){x.todos.forEach(t=>{if(t.date){t.off=dayDiff(t.date,x.date);t.date=''}});x.date=''}
+  else if(act==='startnow'){x.date=today();x.todos.forEach(t=>{if(t.off!=null){t.date=addDays(x.date,t.off);delete t.off}})}
   else if(act==='torecipe'){const c=clone(x);c.id=uid();c.date='';c.steps=stepsFrom(x);c.log=[];c.secDate='';c.ratings=[];c.bottled='';c.bottles='';c.rd=[];c.todos=[];c.src='Saved from batch "'+(x.name||'Untitled')+'"'+(x.date?', started '+fmt(x.date):'');c.archived=false;c.parts.forEach(p=>{p.steps=partSteps(p,x);p.todos=[];p.id=uid();p.date='';p.rate=0;p.bottled='';p.bottles='';p.rd=[]});db.recipes.unshift(c);tab='recipes'}
   else if(act==='tobatch'){const c=clone(x);c.id=uid();c.date=today();c.src='Started from recipe "'+(x.name||'Untitled')+'"';c.fg='';c.secDate='';c.srcId=x.id;c.ratings=[];c.bottled='';c.bottles='';c.rd=[];const st=x.steps||[];c.todos=st.filter(q=>q.when!=='secondary').map(q=>({id:uid(),text:q.text,date:addDays(c.date,+q.day||0),done:false}));c.secSteps=st.filter(q=>q.when==='secondary').map(q=>Object.assign({},q,{id:uid()}));c.steps=[];c.parts.forEach(p=>{p.id=uid();p.fg='';p.rate=0;p.taste='';p.todos=[];p.bottled='';p.bottles='';p.rd=[]});c.by=ME;c.tab='primary';{const se=b.closest('.item').querySelector('.sz'),sz=se?parseFloat(se.value):0,v0=parseFloat(x.vol);
     if(sz>0&&v0>0&&sz!==v0){const f=sz/v0;['honey','liq','add','nutr'].forEach(q=>c[q]=scaleText(c[q],f));c.parts.forEach(p=>{p.add=scaleText(p.add,f);if(parseFloat(p.ml))p.ml=fmtNum(parseFloat(p.ml)*f)});c.vol=String(sz);c.src+=', scaled from '+v0+' L to '+sz+' L'}else if(sz>0)c.vol=String(sz)}
@@ -382,6 +385,11 @@ document.addEventListener('click',e=>{
 var newId='';
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key!=='Enter'||!t.classList||!t.classList.contains('rn'))return;const a=t.dataset.f.split('|'),x=find(a[0],a[1]);if(!x||x.id!==newId)return;
   e.preventDefault();e.stopImmediatePropagation();newId='';x.name=val(t);x._rn=false;save();R();const n=[...document.querySelectorAll('.item .bd input[data-f],.item .bd textarea.ml')].find(i=>!i.value&&i.getClientRects().length);if(n)n.focus()},true);
+var gpRef='';const gp=document.createElement('input');gp.type='date';gp.tabIndex=-1;gp.id='gp';
+gp.style.cssText='position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none';document.body.appendChild(gp);
+gp.addEventListener('change',()=>{const t=document.querySelector(`#app [data-f="${gpRef}"]`);if(t&&!t.disabled&&gp.value){t.value=fmtD(gp.value);t.dispatchEvent(new Event('change',{bubbles:true}))}});
+function isEmpty(o){const f=['honey','liq','add','yeast','nutr','vol','og','fg','notes','ml','taste','bottles','bottled','rate'];
+  return!!o&&!f.some(k=>o[k])&&(!o.name||/^Part \w+$/.test(o.name))&&!['log','todos','steps','secSteps','rd','ratings'].some(k=>(o[k]||[]).some(q=>q.text||q.sg||q.stars))&&(o.parts||[]).every(isEmpty)}
 let lpT=null,lpOn=false,lpAt=0;
 const lpStart=e=>{const top=e.target.closest&&e.target.closest('.top');if(!top||e.target.closest('input'))return;clearTimeout(lpT);
   lpT=setTimeout(()=>{const a=top.dataset.tog.split('|'),x=find(a[0],a[1]);if(!x)return;lpOn=true;openMenu(top.dataset.tog)},550)};
@@ -411,7 +419,7 @@ function openMenu(ref){const a=ref.split('|'),x=find(a[0],a[1]);if(!x)return;men
 function closeMenu(){menu.hidden=true;menu.style.display='none'}
 menu.onclick=e=>{e.stopPropagation();if(Date.now()-lpAt<500)return;const b=e.target.closest('[data-m]');if(!b){if(e.target===menu){closeMenu();navSync()}return}
   const m=b.dataset.m,a=menuRef.split('|'),x=find(a[0],a[1]);
-  if(m==='del'&&!b.dataset.sure){b.dataset.sure=1;b.querySelector('span').textContent='Confirm?';return}
+  if(m==='del'&&!b.dataset.sure&&!isEmpty(x)){b.dataset.sure=1;b.querySelector('span').textContent='Confirm?';return}
   closeMenu();if(x){if(m==='copy'){const c=clone(x);c.id=uid();c.by=ME;c.name=(x.name||'Untitled')+' Copy';c.archived=false;c.open=false;c.ratings=[];c.parts.forEach(q=>q.id=uid());db[a[0]].unshift(c);who='me';collapseAll();if(tab==='archive')tab='batches'}else if(m==='del')db[a[0]]=db[a[0]].filter(y=>y!==x);else if(m==='archive'){x.archived=!x.archived;x.open=false}else if(m==='rename')x._rn=true;save()}
   R();if(m==='rename'){const i=document.querySelector('.item input.rn');if(i){i.focus();i.select()}}};
 closeMenu();
