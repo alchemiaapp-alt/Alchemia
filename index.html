@@ -121,7 +121,7 @@ textarea.cm,textarea.ml{resize:none;overflow:hidden;line-height:1.4}
 <body>
 <header><div id="hl" style="display:flex;align-items:center"></div><span id="st" style="margin-left:auto;font-size:12px;color:var(--muted)"></span><button id="gear" aria-label="Settings">⚙</button><button id="mb" aria-label="Options" hidden>⋮</button></header>
 <div id="app"></div>
-<div id="set" hidden><div><h2 id="sh"></h2><label>Your name<input id="sn" autocapitalize="words" autocomplete="off"></label><label>Sync link (from your Google Sheet)<input id="sl" type="url" autocomplete="off"></label><label>Passcode<input id="sp" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" style="-webkit-text-security:disc"></label><div id="sx"><button class="ok" id="pa">Allow notifications</button> <button class="ok" id="pt">Send test</button><p id="pm" style="font-size:13px;color:var(--muted)"></p>Theme<div id="dots"></div></div><button class="ok" id="ss">Save</button><p style="font-size:12px;color:var(--muted)">Version 27</p><p id="se" style="font-size:12px;color:var(--muted)"></p></div></div>
+<div id="set" hidden><div><h2 id="sh"></h2><label>Your name<input id="sn" autocapitalize="words" autocomplete="off"></label><label>Sync link (from your Google Sheet)<input id="sl" type="url" autocomplete="off"></label><label>Passcode<input id="sp" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" style="-webkit-text-security:disc"></label><div id="sx"><button class="ok" id="pa">Allow notifications</button> <button class="ok" id="pt">Send test</button><p id="pm" style="font-size:13px;color:var(--muted)"></p>Theme<div id="dots"></div></div><button class="ok" id="ss">Save</button><p style="font-size:12px;color:var(--muted)">Version 28</p><p id="se" style="font-size:12px;color:var(--muted)"></p></div></div>
 <nav><button data-tab="batches">Batches</button><button data-tab="recipes">Recipes</button><button data-tab="reminders">Reminders</button><button data-tab="bottles">Bottles</button></nav>
 <script>
 const $=s=>document.querySelector(s), uid=()=>Math.random().toString(36).slice(2,9), today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
@@ -173,7 +173,7 @@ const fmt=d=>d?new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'shor
 const lab=(t,inner)=>`<label class="f"><span>${t}</span>${inner}</label>`;
 const fmtD=d=>d&&d.length>=10?d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4):'';
 function parseD(v){const m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec((v||'').trim());if(!m)return'';const d=+m[1],mo=+m[2];return(mo<1||mo>12||d<1||d>31)?'':m[3]+'-'+m[2]+'-'+m[1]}
-const val=t=>{if(t.dataset.date)return parseD(t.value);if(t.classList.contains('ml')){let v=t.dataset.cap?titleCase(t.value):t.value;v=v.split('\n').map(q=>q.trim()).filter(Boolean).join('\n');t.value=split(v);grow(t);return v}if(t.dataset.cap){const v=titleCase(t.value);t.value=v;return v}return t.value};
+const val=t=>{if(t.dataset.date)return parseD(t.value);if(t.classList.contains('ml')){let v=t.dataset.cap?titleCase(t.value):t.value;v=v.split('\n').map(q=>q.trim()).filter(Boolean).join('\n');t.value=split(v);grow(t);return v}const v=t.dataset.cap?titleCase(t.value.trim()):t.value.trim();t.value=v;return v};
 const CAL='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
 const dIn=(r,iso,cls='')=>`<span class="dw ${cls}">`+bi(r,fmtD(iso),'DD/MM/YYYY','','text','inputmode="numeric" maxlength="10" data-date="1"')+`<button class="cal" data-cal="1" aria-label="Pick a date" tabindex="-1">${CAL}</button><input type="date" class="dpk" tabindex="-1" aria-hidden="true"></span>`;
 const btn=(a,r,t,c='')=>`<button class="ab ${c}" data-act="${a}" data-r="${r}">${t}</button>`;
@@ -461,6 +461,7 @@ collapseAll();
 // pull-to-refresh reloads the page: come back to the same screen
 try{const v=JSON.parse(sessionStorage.getItem('view'));if(v){tab=v.tab;who=v.who;const o=db.batches.concat(db.recipes).find(x=>x.id===v.open);if(o)o.open=true}var vy=v&&v.y}catch(e){}
 window.addEventListener('pagehide',()=>{try{const o=db.batches.concat(db.recipes).find(x=>x.open);sessionStorage.setItem('view',JSON.stringify({tab:tab,who:who,open:o&&o.id,y:scrollY}))}catch(e){}});
+{let cut=false;db.batches.concat(db.recipes).filter(x=>x.by===ME).forEach(x=>[x].concat(x.parts||[]).forEach(o=>{if(o.name&&o.name!==o.name.trim()){o.name=o.name.trim();cut=true}}));if(cut)save()} // tidy old names
 setTheme(theme);R();if(vy)scrollTo(0,vy);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 function openSet(first){$('#sh').textContent=first?'Welcome':'Settings';$('#sx').hidden=first;$('#sn').value=ME;try{$('#sl').value=localStorage.getItem('mead-sheet')||''}catch(e){}try{$('#sp').value=localStorage.getItem('mead-pass')||''}catch(e){}$('#set').hidden=false;navSync();hints();lockName()}
